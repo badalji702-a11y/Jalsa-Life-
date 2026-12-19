@@ -271,14 +271,23 @@
       document.getElementById('pkView').style.display = showSeats ? 'none' : 'flex';
       document.getElementById('seatView').classList.toggle('active', showSeats);
     }
-  </script>
-</body>
-</html>
-// Join a channel and publish local media
+  </script>// RTC client instance
+let client = null;
+
+// Initialize the AgoraRTC client
+function initializeClient() {
+  // Set mode to "live" for streaming use cases, or "rtc" for calling use cases (see table above)
+  // Set role to "host" or "audience" according to your use case
+  client = AgoraRTC.createClient({ mode: "live", codec: "vp8", role: "host" });
+  setupEventListeners();
+}
+  /Join a channel and publish local media
 async function joinChannel() {
     await client.join(appId, channel, token, uid);
     await createLocalMediaTracks();
     displayLocalVideo();
     publishLocalTracks();
+</body>
+</html>
 }
 
