@@ -1,1 +1,465 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jalsa Life</title>
+  <script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; color: #fff; padding-bottom: 76px;
+      background: radial-gradient(circle at top, #3b1754, #120b1a 72%);
+    }
+    .screen { display: none; padding: 12px; gap: 12px; flex-direction: column; }
+    .screen.active { display: flex; }
+    .card {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 12px;
+    }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .subtabs { display: flex; gap: 16px; font-size: 17px; font-weight: 700; }
+    .subtab { opacity: .6; cursor: pointer; padding-bottom: 4px; border-bottom: 3px solid transparent; }
+    .subtab.active { opacity: 1; border-color: #d8b4fe; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; background: rgba(0,0,0,0.45); }
+    button, select {
+      border: 0; border-radius: 12px; padding: 9px 12px; font-weight: 600;
+      cursor: pointer; background: linear-gradient(90deg, #9333ea, #db2777); color: #fff;
+    }
+    select { background: #1d112b; border: 1px solid rgba(255,255,255,0.2); }
+    button.sec { background: rgba(255,255,255,0.12); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    input {
+      width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.35); color: #fff; padding: 8px; margin-top: 6px;
+    }
+    .seats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; text-align: center; }
+    .seat {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,215,120,0.4);
+      border-radius: 14px; padding: 9px 4px; font-size: 11px; cursor: pointer;
+    }
+    .seat.taken { border-color: #38f2af; background: rgba(56,242,175,0.14); }
+    .chat { max-height: 130px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+    .dock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .gift-sheet {
+      display: none; position: fixed; left: 0; right: 0; bottom: 64px; z-index: 30;
+      background: #1d112b; border-top: 1px solid rgba(255,255,255,0.2);
+      border-radius: 18px 18px 0 0; padding: 12px;
+    }
+    .bnav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px; z-index: 20;
+      background: rgba(16,10,24,0.96); border-top: 1px solid rgba(255,255,255,0.14);
+      display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; align-items: center;
+    }
+    .bnav div { font-size: 12px; opacity: .65; cursor: pointer; padding: 6px; }
+    .bnav div.active { opacity: 1; color: #e9d5ff; font-weight: 700; }
+  </style>
+</head>
+<body>
 
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="subtabs">
+      <div class="subtab active" data-sub="mera">Mera</div>
+      <div class="subtab" data-sub="party">Party</div>
+      <div class="subtab" data-sub="live">Live</div>
+    </div>
+
+    <!-- Login / 9-digit ID -->
+    <div class="card">
+      <div style="font-weight:700;">Login / ID बनाएं (9 अंक की ऑटो ID)</div>
+      <input id="loginInput" placeholder="Gmail या WhatsApp नंबर (Facebook के लिए खाली छोड़ सकते हैं)" />
+      <div class="row" style="margin-top:8px;">
+        <button type="button" onclick="loginWith('Gmail')">Gmail</button>
+        <button type="button" onclick="loginWith('WhatsApp')">WhatsApp</button>
+        <button type="button" onclick="loginWith('Facebook')">Facebook</button>
+      </div>
+      <div id="profileInfo" style="font-size:12px;margin-top:8px;opacity:.9;">अभी लॉगिन नहीं है</div>
+    </div>
+
+    <!-- Wallet / Recharge / Daily Perks -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <strong>💎 Diamonds: <span id="diamondHud">0</span></strong>
+        <span id="vipHud" class="badge">Normal User</span>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button type="button" onclick="payWithRazorpay(99, 100)">💳 Pay ₹99 (VIP + 100💎)</button>
+        <button type="button" class="sec" id="claimBtn" onclick="claimDaily()">🎁 रोज़ 5💎</button>
+        <button type="button" class="sec" id="drawBtn" onclick="dailyDraw()">🎟️ Daily Draw</button>
+      </div>
+      <div id="rewardHud" style="font-size:12px;margin-top:6px;opacity:.85;"></div>
+    </div>
+
+    <!-- Official Rooms Shift -->
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;">🏛️ Official Rooms (Shift - 3 से शुरू)</div>
+      <div class="grid2">
+        <button type="button" onclick="openOfficialRoom('31001')">Room 31001</button>
+        <button type="button" class="sec" onclick="openOfficialRoom('32002')">Room 32002</button>
+        <button type="button" class="sec" onclick="openOfficialRoom('33003')">Room 33003</button>
+        <button type="button" class="sec" onclick="openOfficialRoom('34004')">Room 34004</button>
+      </div>
+    </div>
+
+    <!-- Mera Subtab -->
+    <div id="sub-mera" class="grid2">
+      <button type="button" onclick="openRoom('Mera Kamra')">🏠 Mera kamra</button>
+      <button type="button" class="sec" onclick="openRoom('Live Room')">🎙️ Live shuru karo</button>
+    </div>
+
+    <!-- Party Subtab -->
+    <div id="sub-party" class="card" style="display:none;">
+      <div style="font-weight:700;margin-bottom:6px;">🎉 Party Rooms</div>
+      <button type="button" onclick="openOfficialRoom('31001')">Official Room 31001</button>
+    </div>
+
+    <!-- Live Subtab -->
+    <div id="sub-live" class="grid2" style="display:none;">
+      <div class="card" style="cursor:pointer;" onclick="openRoom('Noor Live')">🔥 495<br><strong>Hey Everyone</strong></div>
+      <div class="card" style="cursor:pointer;" onclick="openRoom('PK Room')">🔥 55 • PK<br><strong>LIVE!</strong></div>
+    </div>
+  </div>
+
+  <!-- VOICE ROOM SCREEN -->
+  <div id="screen-room" class="screen">
+    <div class="card row" style="justify-content:space-between;">
+      <div>
+        <div id="roomTitle" style="font-weight:700;">Jalsa Life Room</div>
+        <div id="roomStatus" style="font-size:12px;opacity:.8;">Disconnected</div>
+      </div>
+      <button id="joinBtn" type="button">Join</button>
+    </div>
+
+    <div class="card">
+      <input id="appId" placeholder="Agora App ID (डेमो के लिए खाली छोड़ सकते हैं)" />
+      <input id="channel" placeholder="Channel Name" value="official_31001" />
+      <input id="token" placeholder="Token (optional)" />
+    </div>
+
+    <!-- 10 Mic Seats -->
+    <div class="seats" id="seats"></div>
+
+    <!-- PK Battle System -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <strong>⚔️ PK Battle</strong>
+        <span id="pkTimer" class="badge">OFF</span>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <select id="pkMode">
+          <option value="Room PK">Room PK</option>
+          <option value="Live PK">Live PK</option>
+          <option value="Multi PK">Multi PK</option>
+        </select>
+        <select id="myRole">
+          <option value="owner">Owner</option>
+          <option value="admin">Admin</option>
+          <option value="user">User</option>
+        </select>
+        <button type="button" onclick="startPk()">PK शुरू</button>
+        <button type="button" class="sec" onclick="endPk()">खत्म</button>
+      </div>
+      <div id="pkPlayers" class="grid2" style="margin-top:10px;"></div>
+      <div id="pkResult" style="font-size:12px;margin-top:6px;"></div>
+    </div>
+
+    <!-- Notice / Schedule -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <strong>Notice / Schedule</strong>
+        <button id="editNoticeBtn" class="sec" type="button" style="padding:4px 10px;">Edit</button>
+      </div>
+      <div id="noticeText" style="white-space:pre-line;font-size:13px;margin-top:6px;">HEAD VOLUNTEER: OFFICIAL NEW FRIEND ZONE 1
+12 AM - 02 AM -> Host</div>
+    </div>
+
+    <!-- Chat Box -->
+    <div class="card">
+      <div class="chat" id="chatBox"></div>
+      <div class="row" style="margin-top:8px;">
+        <input id="msgInput" placeholder="Message..." style="margin:0;flex:1;" />
+        <button id="sendMsgBtn" type="button">Send</button>
+        <button id="giftBtn" class="sec" type="button">🎁</button>
+      </div>
+    </div>
+
+    <!-- Dock Controls -->
+    <div class="dock">
+      <button id="micBtn" type="button">Mic On</button>
+      <button id="spkBtn" class="sec" type="button">Speaker</button>
+      <button id="roleBtn" class="sec" type="button">Host</button>
+      <button id="leaveBtn" class="sec" type="button">Leave</button>
+    </div>
+  </div>
+
+  <!-- MESSAGES SCREEN -->
+  <div id="screen-msg" class="screen">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px;">Messages</div>
+      <div class="row">
+        <span class="badge">👁️ Visitors</span>
+        <span class="badge">💗 Fans</span>
+        <span class="badge">🧭 Find Friends</span>
+        <span class="badge">🎮 Game</span>
+      </div>
+    </div>
+    <div class="card" style="text-align:center;padding:24px;">
+      <div style="opacity:.8;margin-bottom:10px;">कोई नई चैट नहीं है</div>
+      <button type="button" onclick="openOfficialRoom('31001')">Official Room 31001 खोलें</button>
+    </div>
+  </div>
+
+  <!-- GIFT BOX -->
+  <div id="giftSheet" class="gift-sheet">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+      <strong>🎁 Gift Box</strong>
+      <button type="button" class="sec" onclick="toggleGift(false)" style="padding:4px 10px;">बंद करें</button>
+    </div>
+    <div class="grid2">
+      <button type="button" class="sec" onclick="sendGift('🌹 Rose', 10)">🌹 Rose (10💎)</button>
+      <button type="button" class="sec" onclick="sendGift('👑 Crown', 50)">👑 Crown (50💎)</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <div class="bnav">
+    <div id="nav-home" class="active" onclick="switchMain('home')">🏠<br>Home</div>
+    <div id="nav-room" onclick="switchMain('room')">🎙️<br>Room</div>
+    <div id="nav-msg" onclick="switchMain('msg')">💬<br>Messages</div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    const OFFICIAL_ROOMS = [
+      { id: "31001", title: "OFFICIAL NEW FRIEND ZONE 1", channel: "official_31001", notice: "HEAD VOLUNTEER: OFFICIAL NEW FRIEND ZONE 1\n12 AM - 02 AM -> Host" },
+      { id: "32002", title: "OFFICIAL NEW FRIEND ZONE 2", channel: "official_32002", notice: "HEAD VOLUNTEER: OFFICIAL NEW FRIEND ZONE 2\n02 AM - 04 AM -> Host" },
+      { id: "33003", title: "OFFICIAL NEW FRIEND ZONE 3", channel: "official_33003", notice: "HEAD VOLUNTEER: OFFICIAL NEW FRIEND ZONE 3\n04 AM - 06 AM -> Host" },
+      { id: "34004", title: "OFFICIAL NEW FRIEND ZONE 4", channel: "official_34004", notice: "HEAD VOLUNTEER: OFFICIAL NEW FRIEND ZONE 4\n06 AM - 08 AM -> Host" }
+    ];
+
+    function switchMain(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".bnav div").forEach(b => b.classList.remove("active"));
+      document.getElementById("screen-" + name).classList.add("active");
+      document.getElementById("nav-" + name).classList.add("active");
+    }
+    function openRoom(title) {
+      document.getElementById("roomTitle").textContent = title;
+      switchMain("room");
+    }
+    function openOfficialRoom(roomId) {
+      const room = OFFICIAL_ROOMS.find(r => r.id === roomId);
+      if (!room) return;
+      document.getElementById("roomTitle").textContent = `${room.title} (ID: ${room.id})`;
+      document.getElementById("channel").value = room.channel;
+      document.getElementById("noticeText").textContent = room.notice;
+      switchMain("room");
+    }
+    document.querySelectorAll("[data-sub]").forEach(tab => {
+      tab.onclick = () => {
+        const t = tab.dataset.sub;
+        document.querySelectorAll("[data-sub]").forEach(x => x.classList.remove("active"));
+        tab.classList.add("active");
+        ["mera", "party", "live"].forEach(id => {
+          document.getElementById("sub-" + id).style.display = id === t ? (id === "party" ? "block" : "grid") : "none";
+        });
+      };
+    });
+
+    // Login + 9-digit ID
+    let profile = JSON.parse(localStorage.getItem("jalsa_profile") || "null");
+    function loginWith(provider) {
+      const val = document.getElementById("loginInput").value.trim();
+      if (provider !== "Facebook" && !val) {
+        document.getElementById("profileInfo").textContent = provider + " के लिए नंबर या Gmail लिखें।";
+        return;
+      }
+      const key = provider + ":" + (val || "fb_user");
+      if (!profile || profile.key !== key) {
+        profile = { key, provider, contact: val || "Facebook User", userId: String(Math.floor(100000000 + Math.random() * 900000000)) };
+        localStorage.setItem("jalsa_profile", JSON.stringify(profile));
+      }
+      renderProfile();
+    }
+    function renderProfile() {
+      if (!profile) return;
+      document.getElementById("profileInfo").textContent = `${profile.provider} • ID: ${profile.userId} (${profile.contact})`;
+    }
+    renderProfile();
+
+    // Razorpay Payment Integration
+    function payWithRazorpay(amountInr, diamondsToAdd) {
+      if (!profile || !profile.userId) return addChat("पहले Gmail/WhatsApp/Facebook से ID बनाएं।");
+      const options = {
+        key: "rzp_test_YOUR_KEY_HERE",
+        amount: amountInr * 100,
+        currency: "INR",
+        name: "Jalsa Life",
+        description: `VIP + ${diamondsToAdd} Diamonds`,
+        notes: { userId: profile.userId },
+        handler: function (response) {
+          addChat("Payment ID: " + response.razorpay_payment_id);
+          wallet.diamonds += diamondsToAdd;
+          wallet.isVip = true;
+          saveWallet();
+        }
+      };
+      const rzp = new Razorpay(options);
+      rzp.open();
+    }
+
+    // VIP + Daily 5 Diamonds + 1 Draw
+    const today = () => new Date().toISOString().slice(0, 10);
+    const wallet = JSON.parse(localStorage.getItem("jalsa_wallet") || "null") || { diamonds: 0, isVip: false, lastClaim: "", lastDraw: "" };
+    function saveWallet() {
+      localStorage.setItem("jalsa_wallet", JSON.stringify(wallet));
+      renderWallet();
+    }
+    function renderWallet() {
+      const t = today();
+      document.getElementById("diamondHud").textContent = wallet.diamonds;
+      document.getElementById("vipHud").textContent = wallet.isVip ? "👑 VIP" : "Normal User";
+      document.getElementById("claimBtn").disabled = wallet.lastClaim === t;
+      document.getElementById("drawBtn").disabled = wallet.lastDraw === t;
+    }
+    function claimDaily() {
+      const t = today();
+      if (wallet.lastClaim === t) return;
+      wallet.diamonds += 5; wallet.lastClaim = t;
+      document.getElementById("rewardHud").textContent = "आज के 5 डायमंड मिल गए।";
+      saveWallet();
+    }
+    function dailyDraw() {
+      const t = today();
+      if (wallet.lastDraw === t) return;
+      const prizes = [0, 5, 10, 15, 25];
+      const win = prizes[Math.floor(Math.random() * prizes.length)];
+      wallet.diamonds += win; wallet.lastDraw = t;
+      document.getElementById("rewardHud").textContent = `ड्रा में ${win} डायमंड मिले।`;
+      saveWallet();
+    }
+    renderWallet();
+
+    // 10 Mic Seats
+    const seatsEl = document.getElementById("seats");
+    let mySeat = null;
+    for (let i = 1; i <= 10; i++) {
+      const s = document.createElement("div");
+      s.className = "seat"; s.id = "seat-" + i; s.textContent = "Mic " + i;
+      s.onclick = () => {
+        if (mySeat === i) {
+          s.classList.remove("taken"); s.textContent = "Mic " + i; mySeat = null;
+        } else {
+          if (mySeat) {
+            const old = document.getElementById("seat-" + mySeat);
+            old.classList.remove("taken"); old.textContent = "Mic " + mySeat;
+          }
+          s.classList.add("taken"); s.textContent = "Mic " + i + " (You)"; mySeat = i;
+        }
+      };
+      seatsEl.appendChild(s);
+    }
+
+    // Gift Sheet
+    function toggleGift(show) { document.getElementById("giftSheet").style.display = show ? "block" : "none"; }
+    document.getElementById("giftBtn").onclick = () => toggleGift(true);
+    function sendGift(name, cost) {
+      if (wallet.diamonds < cost) return addChat("डायमंड कम हैं।");
+      wallet.diamonds -= cost; saveWallet();
+      addChat(`You sent ${name} (-${cost}💎)`);
+      toggleGift(false);
+    }
+
+    // Chat & Notice
+    function addChat(txt) {
+      const box = document.getElementById("chatBox");
+      const d = document.createElement("div"); d.textContent = txt;
+      box.appendChild(d); box.scrollTop = box.scrollHeight;
+    }
+    document.getElementById("sendMsgBtn").onclick = () => {
+      const inp = document.getElementById("msgInput");
+      if (!inp.value.trim()) return;
+      addChat("You: " + inp.value.trim()); inp.value = "";
+    };
+    document.getElementById("editNoticeBtn").onclick = () => {
+      const el = document.getElementById("noticeText");
+      const next = prompt("नया नोटिस लिखें:", el.textContent);
+      if (next !== null) el.textContent = next;
+    };
+
+    // PK Sound + Battle
+    let audioCtx = null;
+    function playPkSound(type) {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === "start") {
+          osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.28);
+        } else if (type === "score") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(740, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+        } else {
+          osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(330, audioCtx.currentTime + 0.35);
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.38);
+        }
+      } catch (e) {}
+    }
+
+    let pkState = { active: false, mode: "Room PK", seconds: 0, timer: null, players: [] };
+    function canManagePk() {
+      const role = document.getElementById("myRole").value;
+      return role === "owner" || role === "admin";
+    }
+    function startPk() {
+      if (!canManagePk()) return addChat("सिर्फ Owner या Admin ही PK लगा सकते हैं।");
+      const mode = document.getElementById("pkMode").value;
+      const count = mode.includes("Multi") ? 3 : 2;
+      pkState = {
+        active: true, mode, seconds: 180, timer: null,
+        players: Array.from({ length: count }, (_, i) => ({ name: `Side ${i + 1}`, score: 0 }))
+      };
+      playPkSound("start");
+      document.getElementById("pkResult").textContent = `${mode} शुरू हो गया!`;
+      clearInterval(pkState.timer);
+      pkState.timer = setInterval(() => {
+        if (!pkState.active) return;
+        pkState.seconds--;
+        if (pkState.seconds <= 0) endPk();
+        renderPk();
+      }, 1000);
+      renderPk();
+    }
+    function addPkScore(idx, pts) {
+      if (!pkState.active || !canManagePk()) return;
+      pkState.players[idx].score += pts;
+          }
+
+    function endPk() {
+      if (!canManagePk()) return;
+      pkState.active = false;
+      clearInterval(pkState.timer);
+      playPkSound("end");
+      const winner = [...pkState.players].sort((a, b) => b.score - a.score)[0];
+      const resultEl = document.getElementById("pkResult");
+      if (resultEl && winner) {
+        resultEl.textContent = `🏆 Winner: ${winner.name} (${winner.score} pts)`;
+      }
+      renderPk();
+    }
+  </script>
+</body>
+</html>
+
+    
