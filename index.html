@@ -1,1 +1,355 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jalsa Live - FF HUD + Agora RTC</title>
+  <style>
+    :root { --neon: #00f5d4; --gold: #ffb703; --rose: #ff2a6d; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 80% 15%, #232d66 0%, #070913 62%);
+      color: #fff;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    .moon {
+      position: fixed; top: 20px; right: 22px; width: 78px; height: 78px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fffbe6, #f4d58d);
+      box-shadow: 0 0 36px rgba(255,235,175,.55); pointer-events: none;
+    }
+    .particle {
+      position: fixed; top: -32px; pointer-events: none; z-index: 40;
+      animation: fall linear forwards; filter: drop-shadow(0 0 6px rgba(255,183,3,.5));
+    }
+    @keyframes fall { to { transform: translateY(108vh) rotate(360deg); opacity: .15; } }
 
+    .hud {
+      max-width: 620px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 8px;
+      justify-content: space-between; align-items: center;
+      background: rgba(12,16,33,.9); border: 1.5px solid rgba(0,245,212,.5);
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      padding: 10px 14px;
+    }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: .9rem; }
+    .badge { padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,.08); }
+    .crown-tag { color: var(--gold); font-weight: 800; letter-spacing: .8px; }
+
+    .stage {
+      max-width: 620px; margin: 0 auto 12px; display: grid; grid-template-columns: 1fr; gap: 10px;
+    }
+    .stage.pk { grid-template-columns: 1fr 1fr; }
+    .box {
+      position: relative; background: #10152a; border: 1.5px solid var(--neon);
+      padding: 12px; text-align: center; min-height: 210px;
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    }
+    .player { width: 100%; height: 145px; background: #070a16; border-radius: 8px; overflow: hidden; margin-top: 6px; }
+    .crown-slot { font-size: 1.4rem; min-height: 28px; }
+    .score { font-size: 1.35rem; color: var(--gold); font-weight: 800; }
+
+    .panel {
+      max-width: 620px; margin: 0 auto; background: rgba(13,18,36,.92);
+      border: 1.5px solid var(--rose); padding: 14px;
+      clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    }
+    .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2);
+      background: #090d1d; color: #fff; font-size: .88rem;
+    }
+    .owner-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+      font-size: .88rem; color: var(--gold);
+    }
+    .btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    button {
+      cursor: pointer; border: none; padding: 10px; font-weight: 800;
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+    .b-neon { background: var(--neon); color: #070913; }
+    .b-rose { background: var(--rose); color: #fff; }
+    .b-gold { background: var(--gold); color: #070913; }
+    .full { grid-column: span 2; }
+
+    .msg {
+      margin-top: 10px; padding: 10px; border: 1px dashed var(--gold);
+      background: rgba(255,183,3,.09); font-size: .9rem;
+    }
+    .recharge-modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,.72);
+      place-items: center; z-index: 90; padding: 16px;
+    }
+    .recharge-modal.open { display: grid; }
+    .modal-card {
+      max-width: 360px; width: 100%; background: #12172e; border: 2px solid var(--gold);
+      padding: 18px; text-align: center;
+    }
+  </style>
+  <script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
+</head>
+<body>
+  <div class="moon"></div>
+
+  <div class="hud">
+    <div class="crown-tag">👑 JALSA LIVE • FF + AGORA</div>
+    <div class="badges">
+      <span class="badge" id="ownerBadge">👑 OWNER FREE</span>
+      <span class="badge">🎁 Free: <span id="freeCount">∞</span></span>
+      <span class="badge">💎 <span id="diamondCount">∞</span></span>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="box">
+      <div class="crown-slot" id="hostCrown"></div>
+      <div>Local / Host</div>
+      <div class="score" id="hostScore">0</div>
+      <div class="player" id="local-player"></div>
+    </div>
+    <div class="box" id="challengerBox" style="display:none;">
+      <div class="crown-slot" id="chalCrown"></div>
+      <div>PK / Remote</div>
+      <div class="score" id="chalScore">0</div>
+      <div class="player" id="remote-player"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="inputs">
+      <input id="appIdInput" placeholder="Agora App ID" />
+      <input id="channelInput" placeholder="Channel (e.g. jalsa-room-1)" value="jalsa-room-1" />
+      <input id="tokenInput" placeholder="Token (optional for testing)" />
+      <select id="roleSelect">
+        <option value="host">Host (बोल सकते हैं)</option>
+        <option value="audience">Audience (सुनेंगे)</option>
+      </select>
+    </div>
+
+    <label class="owner-row">
+      <input type="checkbox" id="ownerToggle" checked style="width:auto;" />
+      <span>Owner Bypass चालू</span>
+    </label>
+
+    <div class="btns">
+      <button class="b-neon" id="joinBtn">Join Live</button>
+      <button class="b-gold" id="pkSpeakBtn">PK Accept / बोलें</button>
+      <button class="b-rose" id="giftHostBtn">🌹 Host गिफ़्ट (5 💎)</button>
+      <button class="b-gold" id="giftCrownBtn">👑 ताज + गुलाब (5 💎)</button>
+      <button class="b-neon full" id="muteBtn">🎙️ Mute / Unmute</button>
+    </div>
+
+    <div class="msg" id="statusMsg">Owner Bypass ऑन है। App ID डालकर Join Live दबाएँ।</div>
+  </div>
+
+  <div class="recharge-modal" id="rechargeModal">
+    <div class="modal-card">
+      <h3>रिचार्ज ज़रूरी है</h3>
+      <p style="margin:8px 0 14px;font-size:.9rem;color:#d6def7;">
+        यूज़र के फ़्री गिफ़्ट और डायमंड खत्म हो गए हैं।
+      </p>
+      <button class="b-gold full" id="demoRechargeBtn">डेमो रिचार्ज (+50 💎)</button>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_ID = "owner-jalsa";
+    const currentUser = { id: "owner-jalsa", isOwner: true };
+
+    let client = null;
+    let localTracks = { audioTrack: null, videoTrack: null };
+    let isMuted = false;
+
+    function initializeClient(role = "host") {
+      client = AgoraRTC.createClient({ mode: "live", codec: "vp8", role });
+      setupEventListeners();
+    }
+
+    function setupEventListeners() {
+      client.on("user-published", async (user, mediaType) => {
+        await client.subscribe(user, mediaType);
+        setPkStage(true);
+        if (mediaType === "audio" && user.audioTrack) user.audioTrack.play();
+        if (mediaType === "video" && user.videoTrack) user.videoTrack.play("remote-player");
+      });
+
+      client.on("user-unpublished", (user, mediaType) => {
+        if (mediaType === "video") {
+          const el = document.getElementById("remote-player");
+          if (el) el.innerHTML = "";
+        }
+      });
+    }
+
+    async function createLocalMediaTracks() {
+      const [audioTrack, videoTrack] = await Promise.all([
+        AgoraRTC.createMicrophoneAudioTrack({ AEC: true, ANS: true, AGC: true }),
+        AgoraRTC.createCameraVideoTrack()
+      ]);
+      localTracks.audioTrack = audioTrack;
+      localTracks.videoTrack = videoTrack;
+    }
+
+    function displayLocalVideo() {
+      if (localTracks.videoTrack) localTracks.videoTrack.play("local-player");
+    }
+
+    async function publishLocalTracks() {
+      const tracks = [localTracks.audioTrack, localTracks.videoTrack].filter(Boolean);
+      if (tracks.length) await client.publish(tracks);
+    }
+
+    async function joinChannel({ appId, channel, token, uid, role = "host" }) {
+      if (!client) initializeClient(role);
+      else await client.setClientRole(role);
+
+      await client.join(appId, channel, token || null, uid ?? null);
+      if (role === "host") {
+        await createLocalMediaTracks();
+        displayLocalVideo();
+        await publishLocalTracks();
+      }
+    }
+
+    async function enablePkSpeaking() {
+      if (!client) return;
+      setPkStage(true);
+      await client.setClientRole("host");
+      if (!localTracks.audioTrack || !localTracks.videoTrack) {
+        await createLocalMediaTracks();
+        displayLocalVideo();
+      }
+      await publishLocalTracks();
+    }
+
+    const wallet = { freeGifts: 2, diamonds: 5 };
+    const scores = { host: 0, challenger: 0 };
+    let pkActive = false;
+    const el = (id) => document.getElementById(id);
+
+    function isOwnerActive() {
+      return el("ownerToggle").checked && (currentUser.isOwner || currentUser.id === OWNER_ID);
+    }
+
+    function setPkStage(active) {
+      pkActive = active;
+      el("stage").classList.toggle("pk", pkActive);
+      el("challengerBox").style.display = pkActive ? "block" : "none";
+      updateHud();
+    }
+
+    function updateHud() {
+      const ownerOn = isOwnerActive();
+      el("ownerBadge").style.display = ownerOn ? "inline-block" : "none";
+      el("freeCount").textContent = ownerOn ? "∞" : wallet.freeGifts;
+      el("diamondCount").textContent = ownerOn ? "∞" : wallet.diamonds;
+      el("hostScore").textContent = scores.host;
+      el("chalScore").textContent = scores.challenger;
+
+      const leaderIsHost = scores.host >= scores.challenger;
+      el("hostCrown").textContent = scores.host > 0 && (!pkActive || leaderIsHost) ? "👑" : "";
+      el("chalCrown").textContent = pkActive && scores.challenger > scores.host ? "👑" : "";
+    }
+
+    function spawnBurst(symbols = ["🌹", "✦", "•"], count = 18) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          const d = document.createElement("div");
+          d.className = "particle";
+          d.textContent = symbols[i % symbols.length];
+          d.style.left = Math.random() * 100 + "vw";
+          d.style.fontSize = (14 + Math.random() * 14) + "px";
+          d.style.animationDuration = (3 + Math.random() * 2.8) + "s";
+          document.body.appendChild(d);
+          setTimeout(() => d.remove(), 6200);
+        }, i * 60);
+      }
+    }
+
+    function canSendGift(cost) {
+      if (isOwnerActive()) return { allowed: true, reason: "OWNER_FREE" };
+      if (wallet.freeGifts > 0) {
+        wallet.freeGifts -= 1;
+        return { allowed: true, reason: "FREE_GIFT" };
+      }
+      if (wallet.diamonds >= cost) {
+        wallet.diamonds -= cost;
+        return { allowed: true, reason: "DIAMONDS" };
+      }
+      return { allowed: false, reason: "RECHARGE_REQUIRED" };
+    }
+
+    function sendGift(target, mode) {
+      const check = canSendGift(5);
+      if (!check.allowed) {
+        el("rechargeModal").classList.add("open");
+        return;
+      }
+
+      if (check.reason === "OWNER_FREE") {
+        el("statusMsg").textContent = "BOOYAH! Owner Bypass से फ़्री गिफ़्ट भेजा गया।";
+      } else if (check.reason === "FREE_GIFT") {
+        el("statusMsg").textContent = `BOOYAH! फ़्री गिफ़्ट भेजा गया।`;
+      } else {
+        el("statusMsg").textContent = "BOOYAH! 5 डायमंड से गिफ़्ट भेजा गया।";
+      }
+
+      scores[target] += mode === "crown" ? 100 : 50;
+      updateHud();
+      spawnBurst(mode === "crown" ? ["👑", "🌹", "✦", "•"] : ["🌹", "✦", "•"], 22);
+    }
+
+    el("ownerToggle").addEventListener("change", () => {
+      updateHud();
+      el("statusMsg").textContent = isOwnerActive()
+        ? "Owner Bypass ऑन है।"
+        : "Normal User मोड लागू है।";
+    });
+
+    el("joinBtn").addEventListener("click", async () => {
+      const appId = el("appIdInput").value.trim();
+      const channel = el("channelInput").value.trim();
+      const token = el("tokenInput").value.trim();
+      const role = el("roleSelect").value;
+      if (!appId || !channel) {
+        el("statusMsg").textContent = "पहले Agora App ID और Channel नाम डालें।";
+        return;
+      }
+      try {
+        await joinChannel({ appId, channel, token, uid: null, role });
+        el("statusMsg").textContent = `चैनल "${channel}" में ${role} बनकर जुड़ गए।`;
+      } catch (err) {
+        el("statusMsg").textContent = "Join एरर: " + err.message;
+      }
+    });
+
+    el("pkSpeakBtn").addEventListener("click", async () => {
+      try {
+        await enablePkSpeaking();
+        el("statusMsg").textContent = "PK मोड ऑन: अब दोनों की आवाज़ और कैमरा चल सकता है।";
+      } catch (err) {
+        el("statusMsg").textContent = "PK एरर: " + err.message;
+      }
+    });
+
+    el("muteBtn").addEventListener("click", async () => {
+      if (!localTracks.audioTrack) return;
+      isMuted = !isMuted;
+      await localTracks.audioTrack.setMuted(isMuted);
+      el("statusMsg").textContent = isMuted ? "माइक म्यूट है।" : "माइक चालू है।";
+    });
+
+    el("giftHostBtn").addEventListener("click", () => sendGift("host", "rose"));
+    el("giftCrownBtn").addEventListener("click", () => sendGift("host", "crown"));
+    el("demoRechargeBtn").addEventListener("click", () => {
+      wallet.diamonds += 50;
+      el("rechargeModal").classList.remove("open");
+      el("statusMsg").textContent = "डेमो रिचार्ज पूरा: +50 डायमंड जुड़े।";
+      updateHud();
+    });
+
+    updateHud();
+  </script>
+</body>
+</html>
