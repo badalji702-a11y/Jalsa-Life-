@@ -3,155 +3,289 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jalsa Life - Official Room (VIP 1–12, PK & Gift Store)</title>
+  <title>Jalsa Life - Official Room (VIP)</title>
   <style>
-    :root { --bg: #0f0d14; --surface: #1b1724; --card: #241f30; --border: #3a324d; }
-       :root { --pink: #ec4899; --purple: #8b5cf6; --red: #ef4444; --gold: #f5c451; --text: #f5f3f9; --muted: #a59eb8; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .topbar, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-        .topbar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-    .brand-wrap { display: flex; flex-direction: column; gap: 4px; }
-    .brand { font-weight: 800; font-size: 17px; } .ig-link { color: #f9a8d4; font-size: 12px; font-weight: 700; text-decoration: none; }
-        .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-primary { background: linear-gradient(90deg, var(--pink), var(--purple)); border: none; color: #fff; }
-        .pk-panel { background: linear-gradient(135deg, rgba(236, 72, 153, 0.16), rgba(59, 130, 246, 0.16)); border: 1.5px solid #f472b6; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .pk-header, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .pk-header { justify-content: space-between; }
-        .pk-score-wrap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; text-align: center; }
-    .pk-side { background: rgba(15, 13, 20, 0.65); border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 4px; }
-        .official-admin-bar { background: linear-gradient(90deg, rgba(217, 119, 6, 0.18), rgba(245, 196, 81, 0.12)); border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .admin-trigger { background: linear-gradient(90deg, #f59e0b, #eab308); color: #161006; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 900; cursor: pointer; } .admin-list { font-size: 11px; color: var(--gold); }
-        input, select { flex: 1; min-width: 130px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
-    .room-tabs, .tab-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .room-btn, .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .room-btn.active, .tab-btn.active { background: linear-gradient(90deg, var(--pink), var(--purple)); color: #fff; border-color: transparent; }
-        .preset-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-    .preset-btn { background: transparent; border: 2px solid var(--border); border-radius: 50%; padding: 2px; cursor: pointer; aspect-ratio: 1 / 1; overflow: hidden; }
-    .preset-btn.active { border-color: var(--pink); } .preset-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
-       .seats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .seat-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
-    .seat-card.active-seat { border-color: var(--red); } .seat-card.admin-seat { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245, 196, 81, 0.25); } .seat-card.blocked-seat { opacity: 0.55; border-color: var(--red); }
-       .frame-wrap { position: relative; width: 92px; height: 92px; display: grid; place-items: center; }
-    .avatar-img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; z-index: 1; }
-    .frame-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-        .seat-name { font-size: 13px; font-weight: 700; text-align: center; } .seat-exp { font-size: 10px; color: var(--muted); text-align: center; } .seat-diamonds { font-size: 10px; color: var(--gold); font-weight: 700; }
-    .badge-row { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
-        .lv-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #6366f1; color: #e0e7ff; }
-    .admin-tag { background: linear-gradient(90deg, #f59e0b, #eab308); color: #161006; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
-    .bond-tag { background: linear-gradient(90deg, #f43f5e, #ec4899); color: #fff; font-size: 10px; font-weight: 900; padding: 2px 9px; border-radius: 999px; border: 1px solid #fecdd3; }
-        .vip-box { background: #0d0906; border: 1.5px solid #d49b35; border-radius: 10px; padding: 10px; overflow-x: auto; }
-    .vip-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 460px; } .vip-table th, .vip-table td { border: 1px solid rgba(212, 155, 53, 0.55); padding: 7px 9px; text-align: left; }
-    .vip-table th { color: var(--gold); } .vip-row { cursor: pointer; } .vip-row:hover { background: rgba(245, 196, 81, 0.12); } .vip-12 td { color: var(--pink); font-weight: 700; }
-       .sheet { width: 100%; max-width: 520px; background: #fff; color: #18181b; border-radius: 22px 22px 0 0; padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
-    .sheet-top { display: flex; justify-content: space-between; align-items: center; } .sheet-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid #ec4899; margin: 0 auto; display: block; }
-    .sheet-name { text-align: center; font-size: 18px; font-weight: 800; } .sheet-id { text-align: center; font-size: 12px; color: #71717a; } .sheet-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-        .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eef2ff; color: #3730a3; } .pill.admin { background: #ede9fe; color: #6d28d9; } .pill.vip { background: #1e293b; color: #f5c451; }
-    .gift-wall { background: linear-gradient(90deg, #4f46e5, #9333ea); color: #fff; border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
-    .sheet-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .cta-add { background: linear-gradient(90deg, #38bdf8, #2563eb); color: #fff; border: none; border-radius: 999px; padding: 11px; font-weight: 800; cursor: pointer; } .cta-gift { background: linear-gradient(90deg, #e879f9, #a855f7); color: #fff; border: none; border-radius: 999px; padding: 11px; font-weight: 800; cursor: pointer; }
-    .sheet-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid #e4e4e7; padding-top: 10px; } .sheet-act-btn { background: #f4f4f5; color: #27272a; border: 1px solid #e4e4e7; border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer; } .sheet-act-btn.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    :root {
+      --bg: #0f0d14;
+      --panel: #1b1726;
+      --ec4899: #ec4899;
+      --purple: #7c3aed;
+      --text: #f5f3ff;
+      --muted: #b7b0cc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    .topbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .brand-wrap { display: flex; justify-content: space-between; align-items: center; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      background: #2b243d; color: #fff; border: 1px solid #443961;
+      padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    }
+    .btn-primary { background: linear-gradient(90deg, #ec4899, #8b5cf6); border: none; }
+    .panel {
+      background: var(--panel); border: 1px solid #2e2642;
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+    }
+    input, select {
+      background: #120f1a; color: #fff; border: 1px solid #3c3257;
+      padding: 8px 10px; border-radius: 8px; flex: 1; min-width: 140px;
+    }
+    .seats-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    .seat-card {
+      background: #151120; border: 1px solid #312848; border-radius: 10px; padding: 10px;
+    }
+    .seat-card.active { border-color: #ec4899; box-shadow: 0 0 0 1px #ec4899; }
+    .badge {
+      display: inline-block; font-size: 11px; padding: 2px 7px;
+      border-radius: 999px; background: #2c2342; color: #f9a8d4; margin-top: 6px;
+    }
+    .status { font-size: 12px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <div class="brand-wrap"><div class="brand" id="room-title">Jalsa Official Room</div><a class="ig-link" id="ig-link" href="https://instagram.com/your_id" target="_blank" rel="noopener">@your_id</a></div>
-    <div class="row"><button class="btn btn-primary" data-recharge="10">₹10</button><button class="btn btn-primary" data-recharge="20">₹20</button><button class="btn" data-recharge="50">₹50</button><input id="custom-amount" type="number" min="1" placeholder="Custom ₹" style="max-width:105px;" /><button class="btn btn-primary" id="custom-recharge-btn">Recharge</button><button class="btn" id="rename-room-btn">+ Rename Room</button></div>
-  </div>
-    <div class="panel">
-    <div class="row" style="justify-content:space-between;"><strong style="font-size:13px;">New User Auto-Room (हर नए यूज़र का अपना रूम)</strong><span style="font-size:11px;color:var(--gold);" id="current-user-badge">Guest Mode</span></div>
-    <div class="row"><input id="user-id-input" type="text" placeholder="Enter User ID (e.g. 889900)" style="max-width:180px;" /><input id="user-name-input" type="text" placeholder="Your Name (e.g. Rahul)" /><button class="btn btn-primary" id="auto-room-btn" type="button">Enter / Create My Room</button></div>
+    <div class="brand-wrap">
+      <div>
+        <h2>Jalsa Official Room</h2>
+        <div id="roomOwnerLabel" class="status">@your_id</div>
+      </div>
+      <button class="btn" id="renameRoomBtn">+ Rename Room</button>
     </div>
-   <div class="official-admin-bar" id="official-admin-bar" style="display:none;"><div class="row"><button class="admin-trigger" id="room-admin-id-btn" type="button">Admin (Enter ID)</button><span class="admin-list" id="official-admin-list">Official Room Admins: None</span></div><button class="btn" id="room-admin-remove-btn" type="button">Remove Selected Seat Admin</button></div>
-  <div class="panel">
-    <div class="row"><input id="name-input" type="text" placeholder="Change name (Mic 1 = Permanent)" /><label class="btn">Upload Photo <input type="file" id="photo-input" accept="image/*" hidden /></label><button class="btn btn-gold" id="open-profile-sheet-btn" type="button">Profile Sheet</button><button class="btn" id="mic-toggle-btn">Mic On/Off</button><button class="btn" id="vip-btn">Toggle VIP</button><button class="btn" id="set-vip12-btn">Set VIP 12</button><button class="btn" id="expire-btn">Test 1M Expire</button></div>
-    <div class="row"><input id="shift-diamonds-input" type="number" min="0" value="200" placeholder="Shift Diamonds" style="max-width:130px;" /><button class="btn btn-gold" id="assign-admin-btn">Assign Admin (7d)</button><button class="btn" id="revoke-admin-btn">Remove Admin</button></div>
-    <div class="row"><select id="partner-seat-select" style="max-width:220px;"><option value="">No Partner (Single Seat Bond)</option></select><button class="btn" id="clear-bond-btn">Clear Bond</button></div>
-    <div class="row"><input id="remark-input" type="text" placeholder="Set Remarks for selected seat" /><button class="btn btn-danger" id="block-seat-btn">Block User</button><button class="btn" id="unblock-seat-btn">Unblock User</button><button class="btn" id="report-seat-btn">Report User</button></div>
-    <div style="font-size:12px;color:var(--muted);">Avatar Gallery (Open for all):</div><div class="preset-grid" id="preset-grid"></div>
+    <div class="row">
+      <button class="btn recharge-btn" data-amt="10">₹10</button>
+      <button class="btn recharge-btn" data-amt="20">₹20</button>
+      <button class="btn recharge-btn" data-amt="50">₹50</button>
+      <input id="customAmt" type="number" placeholder="Custom ₹" />
+      <button class="btn btn-primary" id="rechargeBtn">Recharge</button>
+    </div>
   </div>
+
+  <div class="panel">
+    <h3>New User Auto-Room</h3>
+    <div class="row" style="margin-top:8px;">
+      <input id="newUserId" name="room_uid" autocomplete="off" placeholder="Enter User ID (e.g. 8899)" />
+      <input id="newUserName" name="display_name" autocomplete="off" placeholder="Your Name (e.g. Rahul)" />
+      <button type="button" class="btn btn-primary" id="createRoomBtn">Enter / Create My Room</button>
+    </div>
+  </div>
+
+  <div class="panel" id="official-admin-bar">
+    <div class="row">
+      <input id="name-input" placeholder="Change name (Mic 1 = Permanent)" />
+      <button class="btn" id="saveNameBtn">Save Name</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <button class="btn" id="toggleVipBtn">Toggle VIP</button>
+      <button class="btn" id="setVip12Btn">Set VIP 12</button>
+      <button class="btn" id="testExpireBtn">Test 1M Expire</button>
+      <button class="btn" id="assignAdminBtn">Assign Admin (7d)</button>
+      <button class="btn" id="removeAdminBtn">Remove Admin</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <select id="partner-select">
+        <option value="No Partner (Single Seat Bond)">No Partner (Single Seat Bond)</option>
+        <option value="Partner Bond Active">Partner Bond Active</option>
+      </select>
+      <button class="btn" id="clearBondBtn">Clear Bond</button>
+      <button class="btn" id="blockUserBtn">Block User</button>
+      <button class="btn" id="unblockUserBtn">Unblock User</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <input id="remark-input" placeholder="Set Remarks for selected user" />
+      <button class="btn" id="saveRemarkBtn">Save Remark</button>
+    </div>
+    <div id="adminStatus" class="status">Selected Seat: 1</div>
+  </div>
+
+  <div class="panel">
+    <h3>Seats Grid (10 Seats)</h3>
+    <div class="seats-grid" id="seats-grid" style="margin-top:10px;"></div>
+  </div>
+
   <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const state = {
-    selected: 0,
-    seats: Array.from({ length: 10 }, (_, i) => ({
-      name: i === 0 ? "Badal Ji" : `Seat ${i + 1}`,
-      vip: null,
-      admin: false,
-      blocked: false,
-      bond: "No Partner (Single Seat Bond)",
-      remark: ""
-    }))
-  };
-
-  const statusEl = document.getElementById("adminStatus") || (() => {
-    const d = document.createElement("div");
-    d.id = "adminStatus";
-    d.style.cssText = "font-size:12px;color:#b7b0cc;margin-top:8px;";
-    (document.getElementById("official-admin-bar") || document.body).appendChild(d);
-    return d;
-  })();
-
-  const cur = () => state.seats[state.selected];
-  const show = (msg) => {
-    const s = cur();
-    statusEl.textContent = msg || `Seat ${state.selected + 1}: ${s.name} | VIP: ${s.vip || "Off"}`;
-  };
-
-  const findBtn = (txt) => [...document.querySelectorAll("button")].find(b => b.textContent.trim().toLowerCase().includes(txt));
-
-  const grid = document.getElementById("seats-grid");
-  if (grid) {
-    const render = () => {
-      grid.innerHTML = "";
-      state.seats.forEach((s, i) => {
-        const el = document.createElement("div");
-        el.className = "seat-card" + (i === state.selected ? " active" : "");
-        el.style.cssText = "padding:10px;border:1px solid #443961;border-radius:10px;margin:4px;cursor:pointer;";
-        el.innerHTML = `<strong>${s.name}</strong><div>${s.vip ? "VIP " + s.vip : "No VIP"}${s.admin ? " • Admin" : ""}${s.blocked ? " • Blocked" : ""}</div><small>${s.bond}${s.remark ? " | " + s.remark : ""}</small>`;
-        el.onclick = () => { state.selected = i; render(); show(); };
-        grid.appendChild(el);
-      });
+    const state = {
+      selectedSeat: 0,
+      seats: Array.from({ length: 10 }, (_, i) => ({
+        id: i + 1,
+        name: i === 0 ? "Badal Ji (Mic 1)" : `Seat ${i + 1}`,
+        vip: null,
+        vipExpiresAt: null,
+        adminUntil: null,
+        blocked: false,
+        bond: "No Partner (Single Seat Bond)",
+        remark: ""
+      }))
     };
-    render();
-  }
 
-  const byIdOrText = (id, txt, fn) => {
-    const el = document.getElementById(id) || findBtn(txt);
-    if (el) el.addEventListener("click", fn);
-  };
+    const gridEl = document.getElementById("seats-grid");
+    const nameInput = document.getElementById("name-input");
+    const remarkInput = document.getElementById("remark-input");
+    const partnerSelect = document.getElementById("partner-select");
+    const statusEl = document.getElementById("adminStatus");
 
-  byIdOrText("toggleVipBtn", "toggle vip", () => { const s = cur(); s.vip = s.vip ? null : 1; show(); grid?.click?.(); location.hash = ""; document.getElementById("seats-grid")?.dispatchEvent(new Event("change")); });
-  byIdOrText("setVip12Btn", "vip 12", () => { cur().vip = 12; show("VIP 12 set"); });
-  byIdOrText("assignAdminBtn", "admin (7d)", () => { cur().admin = true; show("Admin 7d set"); });
-  byIdOrText("removeAdminBtn", "remove admin", () => { cur().admin = false; show("Admin removed"); });
-  byIdOrText("blockUserBtn", "block", () => { cur().blocked = true; show("Blocked"); });
-  byIdOrText("unblockUserBtn", "unblock", () => { cur().blocked = false; show("Unblocked"); });
-  byIdOrText("clearBondBtn", "clear bond", () => { cur().bond = "No Partner (Single Seat Bond)"; show("Bond cleared"); });
+    function syncInputsToSelectedSeat() {
+      const seat = currentSeat();
+      nameInput.value = seat.name;
+      remarkInput.value = seat.remark;
+      partnerSelect.value = seat.bond;
+    }
 
-  const nameInp = document.getElementById("name-input");
-  if (nameInp) nameInp.addEventListener("change", () => { if (nameInp.value.trim()) { cur().name = nameInp.value.trim(); show("Name updated"); } });
+    function renderSeats() {
+      gridEl.innerHTML = "";
+      state.seats.forEach((seat, idx) => {
+        const card = document.createElement("div");
+        card.className = "seat-card" + (idx === state.selectedSeat ? " active" : "");
+        const vipText = seat.vip ? `VIP ${seat.vip}` : "No VIP";
+        const adminText = seat.adminUntil && Date.now() < seat.adminUntil ? " • Admin" : "";
+        const blockText = seat.blocked ? " • Blocked" : "";
+        card.innerHTML = `
+          <strong>${seat.name}</strong>
+          <div class="badge">${vipText}${adminText}${blockText}</div>
+          <div class="status">${seat.bond}${seat.remark ? " | " + seat.remark : ""}</div>
+        `;
+        card.onclick = () => {
+          state.selectedSeat = idx;
+          syncInputsToSelectedSeat();
+          renderSeats();
+          updateStatus();
+        };
+        gridEl.appendChild(card);
+      });
+    }
 
-  const remInp = document.getElementById("remark-input");
-  if (remInp) remInp.addEventListener("change", () => { cur().remark = remInp.value.trim(); show("Remark saved"); });
+    function currentSeat() {
+      return state.seats[state.selectedSeat];
+    }
 
-  const sel = document.getElementById("partner-select");
-  if (sel) sel.addEventListener("change", () => { cur().bond = sel.value; show("Bond updated"); });
+    function updateStatus(msg) {
+      const s = currentSeat();
+      const exp = s.vipExpiresAt ? new Date(s.vipExpiresAt).toLocaleTimeString() : "—";
+      statusEl.textContent = msg || `Selected Seat: ${s.id} | VIP: ${s.vip || "Off"} | Exp: ${exp}`;
+    }
 
-  show();
-});const ws = new WebSocket("wss://jalsa-ws-server-2.onrender.com");
+    document.getElementById("saveNameBtn").onclick = () => {
+      const val = nameInput.value.trim();
+      if (!val) return;
+      currentSeat().name = val;
+      renderSeats();
+      updateStatus("Name updated.");
+    };
 
-ws.onopen = () => {
-  console.log("Connected to server");
-};
+    document.getElementById("toggleVipBtn").onclick = () => {
+      const s = currentSeat();
+      if (s.vip) {
+        s.vip = null;
+        s.vipExpiresAt = null;
+      } else {
+        s.vip = 1;
+        s.vipExpiresAt = Date.now() + 24 * 60 * 60 * 1000;
+      }
+      renderSeats();
+      updateStatus();
+    };
 
-ws.onmessage = (event) => {
-  console.log("Message from server:", event.data);
-};
+    document.getElementById("setVip12Btn").onclick = () => {
+      const s = currentSeat();
+      s.vip = 12;
+      s.vipExpiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+      renderSeats();
+      updateStatus("VIP 12 activated.");
+    };
 
-ws.onerror = (err) => {
-  console.error("WebSocket error:", err);
-};
-    
-</script>
+    document.getElementById("testExpireBtn").onclick = () => {
+      const s = currentSeat();
+      s.vipExpiresAt = Date.now() + 60 * 1000;
+      updateStatus("Test 1M expire set.");
+      setTimeout(() => {
+        if (s.vipExpiresAt && Date.now() >= s.vipExpiresAt) {
+          s.vip = null;
+          s.vipExpiresAt = null;
+          renderSeats();
+          updateStatus(`Seat ${s.id} VIP expired.`);
+        }
+      }, 60 * 1000);
+    };
+
+    document.getElementById("assignAdminBtn").onclick = () => {
+      currentSeat().adminUntil = Date.now() + 7 * 24 * 60 * 60 * 1000;
+      renderSeats();
+      updateStatus("Admin assigned for 7 days.");
+    };
+
+    document.getElementById("removeAdminBtn").onclick = () => {
+      currentSeat().adminUntil = null;
+      renderSeats();
+      updateStatus("Admin removed.");
+    };
+
+    partnerSelect.onchange = () => {
+      currentSeat().bond = partnerSelect.value;
+      renderSeats();
+    };
+
+    document.getElementById("clearBondBtn").onclick = () => {
+      currentSeat().bond = "No Partner (Single Seat Bond)";
+      partnerSelect.value = currentSeat().bond;
+      renderSeats();
+    };
+
+    document.getElementById("blockUserBtn").onclick = () => {
+      currentSeat().blocked = true;
+      renderSeats();
+    };
+
+    document.getElementById("unblockUserBtn").onclick = () => {
+      currentSeat().blocked = false;
+      renderSeats();
+    };
+
+    document.getElementById("saveRemarkBtn").onclick = () => {
+      currentSeat().remark = remarkInput.value.trim();
+      renderSeats();
+    };
+
+    document.querySelectorAll(".recharge-btn").forEach((btn) => {
+      btn.onclick = () => updateStatus(`Selected recharge: ₹${btn.dataset.amt}`);
+    });
+
+    document.getElementById("rechargeBtn").onclick = () => {
+      const amt = document.getElementById("customAmt").value || "selected";
+      updateStatus(`Recharge request prepared for ₹${amt} (connect backend for real payments).`);
+    };
+
+    document.getElementById("renameRoomBtn").onclick = () => {
+      const name = prompt("New room name:", "Jalsa Official Room");
+      if (name) document.querySelector(".brand-wrap h2").textContent = name;
+    };
+
+    document.getElementById("createRoomBtn").onclick = () => {
+      const uid = document.getElementById("newUserId").value.trim() || "guest";
+      const uname = document.getElementById("newUserName").value.trim() || "User";
+      document.getElementById("roomOwnerLabel").textContent = `@${uid} (${uname})`;
+      state.seats[0].name = `${uname} (Mic 1)`;
+      syncInputsToSelectedSeat();
+      renderSeats();
+      updateStatus(`Room ready for ${uname}.`);
+    };
+
+    setInterval(() => {
+      let changed = false;
+      state.seats.forEach((s) => {
+        if (s.vipExpiresAt && Date.now() >= s.vipExpiresAt) {
+          s.vip = null;
+          s.vipExpiresAt = null;
+          changed = true;
+        }
+      });
+      if (changed) renderSeats();
+    }, 5000);
+
+    syncInputsToSelectedSeat();
+    renderSeats();
+    updateStatus();
+  </script>
 </body>
 </html>
-
