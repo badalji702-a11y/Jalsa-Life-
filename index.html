@@ -1,1 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jalsa Life - Official Room (VIP 1–12 & Gift Store)</title>
+  <style>
+    :root {
+      --bg: #0f0d14;
+      --surface: #1b1724;
+      --card: #241f30;
+      --border: #3a324d;
+      --pink: #ec4899;
+      --purple: #8b5cf6;
+      --red: #ef4444;
+      --gold: #f5c451;
+      --text: #f5f3f9;
+      --muted: #a59eb8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .topbar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .brand { font-weight: 800; font-size: 17px; }
+    .ig-link { color: #f9a8d4; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: linear-gradient(90deg, var(--pink), var(--purple)); border: none; color: #fff; }
+    .btn-gold { background: linear-gradient(90deg, #d97706, #f5c451); border: none; color: #140f06; }
+    .btn-danger { background: #7f1d1d; border-color: #ef4444; color: #fecaca; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .official-admin-bar { background: linear-gradient(90deg, rgba(217, 119, 6, 0.18), rgba(245, 196, 81, 0.12)); border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .admin-trigger { background: linear-gradient(90deg, #f59e0b, #eab308); color: #161006; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 900; cursor: pointer; }
+    .admin-list { font-size: 11px; color: var(--gold); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input, select { flex: 1; min-width: 130px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .room-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .room-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .room-btn.active { background: linear-gradient(90deg, var(--pink), var(--purple)); color: #fff; border-color: transparent; }
+    .preset-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .preset-btn { background: transparent; border: 2px solid var(--border); border-radius: 50%; padding: 2px; cursor: pointer; aspect-ratio: 1 / 1; overflow: hidden; }
+    .preset-btn.active { border-color: var(--pink); }
+    .preset-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .seats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .seat-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .seat-card.active-seat { border-color: var(--red); }
+    .seat-card.admin-seat { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245, 196, 81, 0.25); }
+    .seat-card.blocked-seat { opacity: 0.55; border-color: var(--red); }
+    .frame-wrap { position: relative; width: 92px; height: 92px; display: grid; place-items: center; }
+    .avatar-img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; z-index: 1; }
+    .frame-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+    .seat-name { font-size: 13px; font-weight: 700; text-align: center; }
+    .seat-exp { font-size: 10px; color: var(--muted); text-align: center; }
+    .seat-diamonds { font-size: 10px; color: var(--gold); font-weight: 700; }
+    .badge-row { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+    .admin-tag { background: linear-gradient(90deg, #f59e0b, #eab308); color: #161006; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+    .bond-tag { background: linear-gradient(90deg, #f43f5e, #ec4899); color: #fff; font-size: 10px; font-weight: 900; padding: 2px 9px; border-radius: 999px; border: 1px solid #fecdd3; }
+    .official-badge-bottom { background: linear-gradient(90deg, #ec4899, #db2777); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 9px; border-radius: 999px; border: 1px solid #fbcfe8; }
+    .vonity-badge { background: linear-gradient(90deg, #8b5cf6, #6366f1); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 9px; border-radius: 999px; border: 1px solid #ddd6fe; }
+    .mic-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #14532d; color: #bbf7d0; }
+    .mic-tag.off { background: #3f3f46; color: #e4e4e7; }
+    .block-tag { font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: #991b1b; color: #fecaca; }
+    .tab-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: linear-gradient(90deg, var(--pink), var(--purple)); color: #fff; border-color: transparent; }
+    .gifts-grid, .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .gift-btn, .game-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 3px; }
+    .gift-meta { font-size: 10px; color: var(--gold); }
+    .status-note { font-size: 12px; color: var(--gold); min-height: 16px; }
+    .vip-box { background: #0d0906; border: 1.5px solid #d49b35; border-radius: 10px; padding: 10px; overflow-x: auto; }
+    .vip-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 460px; }
+    .vip-table th, .vip-table td { border: 1px solid rgba(212, 155, 53, 0.55); padding: 7px 9px; text-align: left; }
+    .vip-table th { color: var(--gold); font-weight: 700; }
+    .vip-row { cursor: pointer; }
+    .vip-row:hover { background: rgba(245, 196, 81, 0.12); }
+    .vip-12 td { color: var(--pink); font-weight: 700; }
+    .list-box { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .list-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
+    /* Profile Sheet Modal (Screenshot 1000046940 style) */
+    .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+    .sheet-backdrop.open { display: flex; }
+    .sheet { width: 100%; max-width: 520px; background: #fff; color: #18181b; border-radius: 22px 22px 0 0; padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; }
+    .sheet-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid #ec4899; margin: 0 auto; display: block; }
+    .sheet-name { text-align: center; font-size: 18px; font-weight: 800; }
+    .sheet-id { text-align: center; font-size: 12px; color: #71717a; }
+    .sheet-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eef2ff; color: #3730a3; }
+    .pill.admin { background: #ede9fe; color: #6d28d9; }
+    .pill.vip { background: #1e293b; color: #f5c451; }
+    .gift-wall { background: linear-gradient(90deg, #4f46e5, #9333ea); color: #fff; border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .sheet-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .cta-add { background: linear-gradient(90deg, #38bdf8, #2563eb); color: #fff; border: none; border-radius: 999px; padding: 11px; font-weight: 800; cursor: pointer; }
+    .cta-gift { background: linear-gradient(90deg, #e879f9, #a855f7); color: #fff; border: none; border-radius: 999px; padding: 11px; font-weight: 800; cursor: pointer; }
+    .sheet-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid #e4e4e7; padding-top: 10px; }
+    .sheet-act-btn { background: #f4f4f5; color: #27272a; border: 1px solid #e4e4e7; border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .sheet-act-btn.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand-wrap">
+      <div class="brand" id="room-title">Jalsa Official Room</div>
+      <a class="ig-link" id="ig-link" href="https://instagram.com/your_id" target="_blank" rel="noopener">@your_id</a>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary" data-recharge="10">₹10</button>
+      <button class="btn btn-primary" data-recharge="20">₹20</button>
+      <button class="btn" data-recharge="50">₹50</button>
+      <input id="custom-amount" type="number" min="1" placeholder="Custom ₹" style="max-width:105px;" />
+      <button class="btn btn-primary" id="custom-recharge-btn">Recharge</button>
+      <button class="btn" id="rename-room-btn">+ Rename Room</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;">
+      <strong style="font-size:13px;">Rooms (4 Official + 2 New Welcome + Custom)</strong>
+      <span style="font-size:11px;color:var(--muted);" id="room-type-label">Official Room</span>
+    </div>
+    <div class="room-tabs" id="room-tabs"></div>
+    <div class="row">
+      <input id="new-room-name" type="text" placeholder="New room name (e.g. Jalsa VIP Room)" />
+      <select id="new-room-type" style="max-width:150px;">
+        <option value="Official">Official</option>
+        <option value="Welcome">Welcome</option>
+        <option value="PK">PK</option>
+      </select>
+      <button class="btn btn-gold" id="create-room-btn">+ Create Room</button>
+    </div>
+  </div>
+
+  <div class="official-admin-bar" id="official-admin-bar" style="display:none;">
+    <div class="row">
+      <button class="admin-trigger" id="room-admin-id-btn" type="button">Admin (Enter ID)</button>
+      <span class="admin-list" id="official-admin-list">Official Room Admins: None</span>
+    </div>
+    <button class="btn" id="room-admin-remove-btn" type="button">Remove Selected Seat Admin</button>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <input id="name-input" type="text" placeholder="Change name (Mic 1 = Permanent)" />
+      <label class="btn">Upload Photo <input type="file" id="photo-input" accept="image/*" hidden /></label>
+      <button class="btn btn-gold" id="open-profile-sheet-btn" type="button">Profile Sheet</button>
+      <button class="btn" id="mic-toggle-btn">Mic On/Off</button>
+      <button class="btn" id="vip-btn">Toggle VIP</button>
+      <button class="btn" id="set-vip12-btn">Set VIP 12</button>
+      <button class="btn" id="expire-btn">Test 1M Expire</button>
+    </div>
+    <div class="row">
+      <input id="shift-diamonds-input" type="number" min="0" value="200" placeholder="Shift Diamonds" style="max-width:130px;" />
+      <button class="btn btn-gold" id="assign-admin-btn">Assign Admin (7d)</button>
+      <button class="btn" id="revoke-admin-btn">Remove Admin</button>
+    </div>
+    <div class="row">
+      <select id="partner-seat-select" style="max-width:220px;">
+        <option value="">No Partner (Single Seat Bond)</option>
+      </select>
+      <button class="btn" id="clear-bond-btn">Clear Bond</button>
+    </div>
+    <div class="row">
+      <input id="remark-input" type="text" placeholder="Set Remarks for selected seat" />
+      <button class="btn btn-danger" id="block-seat-btn">Block User</button>
+      <button class="btn" id="unblock-seat-btn">Unblock User</button>
+      <button class="btn" id="report-seat-btn">Report User</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted);">Avatar Gallery (Open for all):</div>
+    <div class="preset-grid" id="preset-grid"></div>
+  </div>
+
+  <div class="seats-grid" id="seats-grid"></div>
+
+  <div class="panel">
+    <strong style="font-size:13px;">Play Center — My Music</strong>
+    <div class="row">
+      <label class="btn btn-primary">+ Upload Song <input type="file" id="music-upload" accept="audio/*" multiple hidden /></label>
+      <button class="btn" id="prev-song-btn">Prev</button>
+      <button class="btn btn-gold" id="play-pause-btn">Play</button>
+      <button class="btn" id="next-song-btn">Next</button>
+      <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.8" style="max-width:120px;" />
+      <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" id="pause-with-mic" checked /> Pause music when mic off
+      </label>
+    </div>
+    <div id="now-playing" style="font-size:12px;color:var(--gold);">No music uploaded yet.</div>
+    <div class="list-box" id="playlist-box"></div>
+    <audio id="audio-player"></audio>
+  </div>
+
+  <div class="panel">
+    <strong style="font-size:13px;">Games (Play Center)</strong>
+    <div class="games-grid">
+      <button class="game-btn" id="game-fruit-party"><span>Fruit Party</span><span class="gift-meta">Spin 3 Fruits (Cost 50)</span></button>
+      <button class="game-btn" id="game-fruit-game"><span>Fruit Game</span><span class="gift-meta">Pick Lucky Fruit (Cost 50)</span></button>
+      <button class="game-btn" id="game-ludo"><span>Ludo Dice</span><span class="gift-meta">Roll 1–6 (Cost 20)</span></button>
+      <button class="game-btn" id="game-truth-dare"><span>Truth & Dare</span><span class="gift-meta">Room Prompt (Free)</span></button>
+    </div>
+    <div class="status-note" id="game-result"></div>
+  </div>
+
+  <div class="panel" id="gift-store-panel">
+    <div class="row" style="justify-content:space-between;">
+      <strong style="font-size:13px;">Gift & Frame Store (Selected Seat)</strong>
+      <span style="font-size:12px;color:var(--muted);">Demo Diamonds: <strong id="diamond-count">25000</strong></span>
+    </div>
+    <div class="tab-row" id="gift-tabs">
+      <button class="tab-btn active" data-tab="giftTab">Gift</button>
+      <button class="tab-btn" data-tab="intimacyTab">Intimacy</button>
+      <button class="tab-btn" data-tab="randomGifts">Random</button>
+      <button class="tab-btn" data-tab="avatarFrames1Day">1-Day Frames</button>
+    </div>
+    <div class="gifts-grid" id="gifts-grid"></div>
+    <div class="status-note" id="status-note"></div>
+  </div>
+
+  <div class="panel">
+    <strong style="font-size:13px;">Blocked & Reported Users</strong>
+    <div class="list-box" id="moderation-box"></div>
+  </div>
+
+  <div class="panel">
+    <strong style="font-size:13px;color:var(--gold);">VIP Plans (Click to recharge via WhatsApp)</strong>
+    <div class="vip-box">
+      <table class="vip-table">
+        <thead>
+          <tr>
+            <th>VIP LEVEL</th>
+            <th>Price (INR)</th>
+            <th>Diamonds</th>
+            <th>Points (P)</th>
+          </tr>
+        </thead>
+        <tbody id="vip-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="profile-sheet">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-top">
+        <span style="font-size:12px;font-weight:700;color:#71717a;">Intimacy <strong id="sheet-intimacy">1.45K</strong></span>
+        <button class="btn" id="close-sheet-btn" type="button">Close</button>
+      </div>
+      <img class="sheet-avatar" id="sheet-avatar" src="" alt="User Avatar" />
+      <div class="sheet-name" id="sheet-name">User</div>
+      <div class="sheet-id" id="sheet-id">ID: 000000</div>
+      <div class="sheet-pills" id="sheet-pills"></div>
+      <div class="gift-wall">
+        <span id="sheet-gift-wall">Gift wall • Earned 0</span>
+        <span>&gt;</span>
+      </div>
+      <div class="sheet-cta-row">
+        <button class="cta-add" id="sheet-add-btn" type="button">Add</button>
+        <button class="cta-gift" id="sheet-gift-btn" type="button">Send Gifts</button>
+      </div>
+      <div class="sheet-actions">
+        <button class="sheet-act-btn" id="sheet-admin-btn" type="button">Admin</button>
+        <button class="sheet-act-btn" id="sheet-invite-btn" type="button">Invite mic</button>
+        <button class="sheet-act-btn" id="sheet-kick-btn" type="button">Kick out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      instagramHandle: "your_id",
+      whatsappNumber: "919026318939",
+      whatsappBaseUrl: "https://wa.me/919026318939"
+    };
+
+    const THIRTY_DAYS = 30 * 24 * 60 * 60 * 1000;
+    const ADMIN_PERK_MS = 7 * 24 * 60 * 60 * 1000;
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+    const PALETTES = [
+      ["#7c3aed", "#ec4899"], ["#2563eb", "#c084fc"], ["#db2777", "#60a5fa"],
+      ["#4f46e5", "#f472b6"], ["#9333ea", "#38bdf8"], ["#e11d48", "#a855f7"],
+      ["#0ea5e9", "#ec4899"], ["#6d28d9", "#fb7185"], ["#3b82f6", "#e879f9"],
+      ["#be185d", "#818cf8"], ["#7e22ce", "#facc15"], ["#2563eb", "#f43f5e"]
+    ];
+    const PRESET_AVATARS = PALETTES.map(([c1, c2], idx) =>
+      "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140">
+          <defs><linearGradient id="g${idx}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+          <rect width="140" height="140" fill="url(#g${idx})"/>
+          <circle cx="70" cy="52" r="24" fill="#f8fafc" fill-opacity="0.92"/>
+          <path d="M26 128c6-28 24-42 44-42s38 14 44 42" fill="#f8fafc" fill-opacity="0.92"/>
+          <circle cx="114" cy="26" r="14" fill="#0f0d14" fill-opacity="0.55"/>
+          <text x="114" y="30" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif" font-weight="700">${idx + 1}</text>
+        </svg>`
+      )
+    );
+    const DEFAULT_AVATAR = PRESET_AVATARS[0];
+
+    const GIFT_CATALOG = {
+      giftTab: [
+        { id: "christmas_stocking", label: "Christmas Stocking", cost: 5, unit: "Diamonds" },
+        { id: "gingerbread", label: "Gingerbread", cost: 19, unit: "Diamonds" },
+        { id: "christmas_snowman", label: "Christmas Snowman", cost: 79, unit: "Diamonds" },
+        { id: "santa_box", label: "Santa Box", cost: 129, unit: "Diamonds" },
+        { id: "songs_and_birds", label: "Songs and Birds", cost: 399, unit: "Diamonds" },
+        { id: "christmas_tree", label: "Christmas Tree", cost: 499, unit: "Diamonds" },
+        { id: "lion_attack", label: "Lion attack", cost: 799, unit: "Diamonds" },
+        { id: "ceos_love", label: "CEO's Love", cost: 2777, unit: "Diamonds" }
+      ],
+      intimacyTab: [
+        { id: "flower_crown", label: "Flower Crown", cost: 99, unit: "Diamonds", bond: true },
+        { id: "opulent_surprise", label: "Opu        { id: "christmas_couple", label: "Christmas Couple", cost: 2777, unit: "Diamonds", bond: true },
+        { id: "glazed_love", label: "Glazed Love", cost: 5777, unit: "Diamonds", bond: true },
+        { id: "bestie", label: "Bestie", cost: 9999, unit: "Diamonds", bond: true },
+        { id: "soulmate", label: "Soulmate", cost: 14999, unit: "Diamonds", bond: true },
+        { id: "bower_glow", label: "Bower Glow", cost: 17777, unit: "Diamonds", bond: true }
+      ],
+      randomGifts: [
+        { id: "rand_79", label: "Random 79", cost: 79, unit: "Diamonds" },
+        { id: "rand_129", label: "Random 129", cost: 129, unit: "Diamonds" },
+        { id: "rand_199", label: "Random 199", cost: 199, unit: "Diamonds" },
+        { id: "rand_1299", label: "Random 1299", cost: 1299, unit: "Diamonds" }
+      ],
+      avatarFrames1Day: [
+        { id: "gilded_avatar", label: "Gilded Avatar", cost: 70, days: 1, tier: "E" },
+        { id: "pastel_feather", label: "Pastel Feather", cost: 177, days: 1, tier: "E" },
+        { id: "galaxy_universe", label: "Galaxy Universe", cost: 190, days: 1, tier: "D" },
+        { id: "iridescent_wings", label: "Iridescent Wings", cost: 377, days: 1, tier: "D" },
+        { id: "crystal_wing_frame", label: "Crystal Wing Frame", cost: 477, days: 1, tier: "C" },
+        { id: "star_frame", label: "Star", cost: 1440, days: 1, tier: "B" }
+      ]
+    };
+
+    const VIP_PLANS = [
+      { level: "VIP 1",  price: "1,920",     diamonds: "10.5K Diamonds",           points: "P: 200" },
+      { level: "VIP 2",  price: "4,800",     diamonds: "26.05K Diamonds",          points: "P: 500" },
+      { level: "VIP 3",  price: "14,400",    diamonds: "76.05K Diamonds",          points: "P: 1500" },
+      { level: "VIP 4",  price: "28,800",    diamonds: "159.07K Diamonds",         points: "P: 3000" },
+      { level: "VIP 5",  price: "48,000",    diamonds: "262.5K Diamonds",          points: "P: 5000" },
+      { level: "VIP 6",  price: "76,800",    diamonds: "420K Diamonds",            points: "P: 8000" },
+      { level: "VIP 7",  price: "1,44,000",  diamonds: "788.5K Diamonds",          points: "P: 15000" },
+      { level: "VIP 8",  price: "3,84,000",  diamonds: "2.100K Diamonds",          points: "P: 40000" },
+      { level: "VIP 9",  price: "TBD",       diamonds: "Set Rate / Demo",          points: "P: TBD" },
+      { level: "VIP 10", price: "7,66,000",  diamonds: "4,200K Diamonds",          points: "P: 80,000" },
+      { level: "VIP 11", price: "19,20,000", diamonds: "66.00K Diamonds",          points: "P: 120,000" },
+      { level: "VIP 12", price: "38,40,000", diamonds: "19,200,000,000K Diamonds", points: "P: 400,000", isMax: true }
+    ];
+
+    const ROOM_TEMPLATES = [
+      { id: "official_1", name: "Jalsa Official Room", type: "Official" },
+      { id: "official_2", name: "Jalsa Life Official Room", type: "Official" },
+      { id: "official_3", name: "Jalsa Life PK Room", type: "Official" },
+      { id: "official_4", name: "Jalsa Life Official Room 4", type: "Official" },
+      { id: "welcome_1",  name: "Jalsa Life New Welcome Room 1", type: "Welcome" },
+      { id: "welcome_2",  name: "Jalsa Life New Welcome Room 2", type: "Welcome" }
+    ];
+
+    function createSeats() {
+      return Array.from({ length: 10 }, (_, i) => ({
+        seat: i + 1,
+        userId: i === 0 ? "100001" : String(573923050 + i),
+        role: i === 0 ? "owner" : "user",
+        name: i === 0 ? "Badal Jatav" : `Mic ${i + 1}`,
+        added: false,
+        intimacy: 1450 + i * 120,
+        giftWallEarned: 876 + i * 50,
+        micOn: i === 0,
+        blocked: false,
+        reported: 0,
+        remark: "",
+        vip: i === 0,
+        vipLevel: i === 0 ? 12 : (i % 4 === 0 ? 3 : 0),
+        photo: PRESET_AVATARS[i % PRESET_AVATARS.length],
+        expiresAt: i === 0 ? null : Date.now() + THIRTY_DAYS,
+        adminFrame: false,
+        adminTag: null,
+        adminExpiresAt: null,
+        shiftDiamonds: 0,
+        activeFrame: null,
+        frameTier: null,
+        frameExpiresAt: null,
+        bondLabel: null,
+        bondPartnerSeat: null
+      }));
+    }
+
+    const state = {
+      activeRoomId: ROOM_TEMPLATES[0].id,
+      activeTab: "giftTab",
+      roomOrder: ROOM_TEMPLATES.map((r) => r.id),
+      playlist: [],
+      currentSongIdx: -1,
+      rooms: Object.fromEntries(
+        ROOM_TEMPLATES.map((r) => [
+          r.id,
+          { id: r.id, name: r.name, type: r.type, diamonds: 25000, activeSeat: 1, seats: createSeats() }
+        ])
+      )
+    };
+
+    const audioEl = document.getElementById("audio-player");
+    const igEl = document.getElementById("ig-link");
+    igEl.textContent = "@" + CONFIG.instagramHandle;
+    igEl.href = "https://instagram.com/" + encodeURIComponent(CONFIG.instagramHandle);
+
+    function getCurrentRoom() {
+      return state.rooms[state.activeRoomId];
+    }
+
+    function openWhatsApp(text) {
+      const digits = String(CONFIG.whatsappNumber || "").replace(/\D/g, "");
+      const base = CONFIG.whatsappBaseUrl || `https://wa.me/${digits}`;
+      const url = text ? `${base}?text=${encodeURIComponent(text)}` : base;
+      const win = window.open(url, "_blank", "noopener,noreferrer");
+      if (!win) window.location.href = url;
+    }
+
+    function getAdminState(s, now = Date.now()) {
+      if (s.role === "owner") return { active: false, tag: null, daysLeft: 0, diamonds: s.shiftDiamonds || 0 };
+      if (s.adminFrame && s.adminExpiresAt && now < s.adminExpiresAt) {
+        const daysLeft = Math.max(1, Math.ceil((s.adminExpiresAt - now) / ONE_DAY_MS));
+        return { active: true, tag: s.adminTag || "Admin", daysLeft, diamonds: s.shiftDiamonds || 0 };
+      }
+      s.adminFrame = false; s.adminTag = null; s.adminExpiresAt = null; s.shiftDiamonds = 0;
+      return { active: false, tag: null, daysLeft: 0, diamonds: 0 };
+    }
+
+    function getActiveFrame(s, now = Date.now()) {
+      if (s.activeFrame && s.frameExpiresAt && now < s.frameExpiresAt) {
+        return { label: s.activeFrame, tier: s.frameTier || "E" };
+      }
+      s.activeFrame = null; s.frameTier = null; s.frameExpiresAt = null;
+      return null;
+    }
+
+    function resolvePhoto(s, now = Date.now()) {
+      if (s.role === "owner") return { src: s.photo || DEFAULT_AVATAR, text: "Owner • VIP 12 • Permanent" };
+      if (s.vip && s.photo) return { src: s.photo, text: `VIP ${s.vipLevel || 1} • Active` };
+      if (s.photo && s.expiresAt && now < s.expiresAt) {
+        const d = Math.max(1, Math.ceil((s.expiresAt - now) / ONE_DAY_MS));
+        return { src: s.photo, text: `Expires in ${d}d` };
+      }
+      s.photo = DEFAULT_AVATAR; s.expiresAt = null;
+      return { src: DEFAULT_AVATAR, text: "Normal Photo (VIP to change)" };
+    }
+
+    function frameSvg(isAdmin, customFrame) {
+      const ringColor = customFrame ? "#38bdf8" : "#f5c451";
+      const dashColor = isAdmin ? "#fbbf24" : "#ec4899";
+      const wings = isAdmin
+        ? `<path d="M12 52 Q2 38 18 28 Q16 44 26 50 Z" fill="#f5c451" opacity="0.9"/>
+           <path d="M88 52 Q98 38 82 28 Q84 44 74 50 Z" fill="#f5c451" opacity="0.9"/>`
+        : "";
+      return `<svg class="frame-overlay" viewBox="0 0 100 100">
+        ${wings}
+        <circle cx="50" cy="50" r="40" fill="none" stroke="${ringColor}" stroke-width="${isAdmin || customFrame ? 5 : 4}"/>
+        <circle cx="50" cy="50" r="45" fill="none" stroke="${dashColor}" stroke-width="2" stroke-dasharray="5 4"/>
+        <polygon points="50,3 53,10 60,10 54,15 56,22 50,18 44,22 46,15 40,10 47,10" fill="${isAdmin ? "#f5c451" : "#ef4444"}"/>
+      </svg>`;
+    }
+
+    function openProfileSheet() {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s) return;
+      const admin = getAdminState(s);
+      document.getElementById("sheet-intimacy").textContent = (s.intimacy / 1000).toFixed(2) + "K";
+      document.getElementById("sheet-avatar").src = resolvePhoto(s).src;
+      document.getElementById("sheet-name").textContent = s.name;
+      document.getElementById("sheet-id").textContent = `ID:${s.userId}`;
+      document.getElementById("sheet-gift-wall").textContent = `Gift wall • Earned ${s.giftWallEarned}`;
+
+      const pills = [];
+      if (s.role === "owner") pills.push(`<span class="pill admin">Owner</span>`);
+      if (admin.active) pills.push(`<span class="pill admin">Admin (${admin.daysLeft}d)</span>`);
+      if (s.vip) pills.push(`<span class="pill vip">VIP ${s.vipLevel || 1}</span>`);
+      pills.push(`<span class="pill">${s.micOn ? "On Mic" : "Off Mic"}</span>`);
+      if (s.blocked) pills.push(`<span class="pill" style="background:#fee2e2;color:#991b1b;">Kicked/Blocked</span>`);
+      document.getElementById("sheet-pills").innerHTML = pills.join("");
+
+      document.getElementById("sheet-add-btn").textContent = s.added ? "Added ✓" : "Add";
+      const adminBtn = document.getElementById("sheet-admin-btn");
+      adminBtn.textContent = admin.active ? "Remove Admin" : "Admin";
+      adminBtn.classList.toggle("active", admin.active);
+      document.getElementById("sheet-invite-btn").textContent = s.micOn ? "Mic ON" : "Invite mic";
+
+      document.getElementById("profile-sheet").classList.add("open");
+    }
+
+    function closeProfileSheet() {
+      document.getElementById("profile-sheet").classList.remove("open");
+    }
+
+    function assignAdminByIdInOfficialRoom() {
+      const room = getCurrentRoom();
+      if (room.type !== "Official") {
+        document.getElementById("status-note").textContent = "Admin by ID सिर्फ Official Room के अंदर उपलब्ध है।";
+        return;
+      }
+      const rawId = prompt("Enter User ID number to assign Admin (7d):");
+      if (!rawId) return;
+      const userId = rawId.trim();
+      if (!userId) return;
+
+      const reward = Math.max(0, Number(document.getElementById("shift-diamonds-input").value) || 0);
+      let target = room.seats.find((s) => s.role !== "owner" && String(s.userId) === userId);
+      if (!target) {
+        target = room.seats.find((s) => s.role !== "owner" && s.seat === room.activeSeat) || room.seats[1];
+        target.userId = userId;
+        target.name = `ID ${userId}`;
+      }
+      target.adminFrame = true;
+      target.adminTag = `Admin • ID:${userId}`;
+      target.adminExpiresAt = Date.now() + ADMIN_PERK_MS;
+      target.shiftDiamonds = (target.shiftDiamonds || 0) + reward;
+      room.activeSeat = target.seat;
+      document.getElementById("status-note").textContent = `Official Room Admin assigned to ID ${userId} (Mic ${target.seat}, 7d).`;
+      render();
+    }
+
+    function applyPhotoToSeat(seat, dataUrl) {
+      seat.photo = dataUrl;
+      seat.expiresAt = (seat.role === "owner" || seat.vip) ? null : Date.now() + THIRTY_DAYS;
+      render();
+    }
+
+    function applyFrameToSeat(seat, frame) {
+      seat.activeFrame = frame.label;
+      seat.frameTier = frame.tier;
+      seat.frameExpiresAt = Date.now() + frame.days * ONE_DAY_MS;
+      render();
+    }
+
+    function applyBond(room, target, partnerSeatNum, label) {
+      target.bondLabel = label;
+      target.bondPartnerSeat = partnerSeatNum || null;
+      if (partnerSeatNum) {
+        const partner = room.seats.find((x) => x.seat === partnerSeatNum);
+        if (partner) { partner.bondLabel = label; partner.bondPartnerSeat = target.seat; }
+      }
+    }
+
+    function renderOfficialAdminBar() {
+      const room = getCurrentRoom();
+      const bar = document.getElementById("official-admin-bar");
+      if (room.type !== "Official") { bar.style.display = "none"; return; }
+      bar.style.display = "flex";
+      const admins = room.seats.map((s) => ({ s, admin: getAdminState(s) })).filter((x) => x.admin.active);
+      document.getElementById("official-admin-list").textContent = admins.length
+        ? "Official Room Admins: " + admins.map((x) => `Mic ${x.s.seat} (ID:${x.s.userId}, ${x.admin.daysLeft}d)`).join(", ")
+        : "Official Room Admins: None (Click Admin to enter ID)";
+    }
+
+    function renderRoomTabs() {
+      const box = document.getElementById("room-tabs");
+      box.innerHTML = "";
+      state.roomOrder.forEach((id) => {
+        const room = state.rooms[id];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `room-btn ${state.activeRoomId === id ? "active" : ""}`;
+        btn.textContent = `${room.name} (${room.type})`;
+        btn.onclick = () => {
+          state.activeRoomId = id;
+          const activeSeatObj = room.seats.find((x) => x.seat === room.activeSeat) || room.seats[0];
+          document.getElementById("name-input").value = activeSeatObj.name;
+          document.getElementById("remark-input").value = activeSeatObj.remark || "";
+          document.getElementById("status-note").textContent = `Switched to ${room.name}.`;
+          render();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderPartnerSelect() {
+      const room = getCurrentRoom();
+      const sel = document.getElementById("partner-seat-select");
+      const current = room.seats.find((x) => x.seat === room.activeSeat);
+      const selectedPartner = current && current.bondPartnerSeat ? String(current.bondPartnerSeat) : "";
+      sel.innerHTML = `<option value="">No Partner (Single Seat Bond)</option>`;
+      room.seats.forEach((s) => {
+        if (s.seat === room.activeSeat) return;
+        const opt = document.createElement("option");
+        opt.value = String(s.seat);
+        opt.textContent = `Partner: Mic ${s.seat} (${s.name})`;
+        if (selectedPartner === String(s.seat)) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderPresets() {
+      const room = getCurrentRoom();
+      const box = document.getElementById("preset-grid");
+      box.innerHTML = "";
+      const current = room.seats.find((x) => x.seat === room.activeSeat);
+      PRESET_AVATARS.forEach((src, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `preset-btn ${current && current.photo === src ? "active" : ""}`;
+        btn.innerHTML = `<img src="${src}" alt="Preset ${i + 1}" />`;
+        btn.onclick = () => { if (current) applyPhotoToSeat(current, src); };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderGifts() {
+      const room = getCurrentRoom();
+      const box = document.getElementById("gifts-grid");
+      box.innerHTML = "";
+      (GIFT_CATALOG[state.activeTab] || []).forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "gift-btn";
+        const meta = item.days
+          ? `${item.cost} Diamonds • ${item.days}d Frame (${item.tier})`
+          : item.bond ? `${item.cost} Diamonds • Sets ${item.label} Bond` : `${item.cost} ${item.unit}`;
+        btn.innerHTML = `<span>${item.label}</span><span class="gift-meta">${meta}</span>`;
+        btn.onclick = () => {
+          const target = room.seats.find((x) => x.seat === room.activeSeat);
+          if (!target || target.blocked) {
+            document.getElementById("status-note").textContent = "Blocked seat cannot receive gifts.";
+            return;
+          }
+          if (room.diamonds < item.cost) {
+            document.getElementById("status-note").textContent = "Insufficient diamonds — recharge from the top bar.";
+            return;
+          }
+          room.diamonds -= item.cost;
+          target.giftWallEarned += item.cost;
+          if (item.bond) target.intimacy += Math.max(10, Math.round(item.cost / 20));
+          if (item.days) {
+            applyFrameToSeat(target, item);
+            document.getElementById("status-note").textContent = `Applied 1-day frame "${item.label}" to ${target.name}.`;
+          } else if (item.bond) {
+            const partnerNum = Number(document.getElementById("partner-seat-select").value) || null;
+            const validPartner = partnerNum && partnerNum !== target.seat ? partnerNum : null;
+            applyBond(room, target, validPartner, item.label);
+            document.getElementById("status-note").textContent = `Attached ${item.label} bond to ${target.name}${validPartner ? ` with Mic ${validPartner}` : ""}.`;
+            render();
+          } else {
+            document.getElementById("status-note").textContent = `Sent ${item.label} (${item.cost} Diamonds) to ${target.name}.`;
+            render();
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderPlaylist() {
+      const box = document.getElementById("playlist-box");
+      const nowEl = document.getElementById("now-playing");
+      box.innerHTML = "";
+      if (!state.playlist.length) { nowEl.textContent = "No music uploaded yet."; return; }
+      const cur = state.playlist[state.currentSongIdx];
+      nowEl.textContent = cur ? `Now Playing: ${cur.name}` : "Ready to play";
+      state.playlist.forEach((        song, idx) => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        row.innerHTML = `<span>${idx + 1}. ${song.name}</span><button class="btn" type="button">Play</button>`;
+        row.querySelector("button").onclick = () => playSongAt(idx);
+        box.appendChild(row);
+      });
+    }
+
+    function playSongAt(idx) {
+      if (!state.playlist.length) return;
+      state.currentSongIdx = (idx + state.playlist.length) % state.playlist.length;
+      audioEl.src = state.playlist[state.currentSongIdx].url;
+      audioEl.play().catch(() => {});
+      document.getElementById("play-pause-btn").textContent = "Pause";
+      renderPlaylist();
+    }
+
+    function renderModeration() {
+      const room = getCurrentRoom();
+      const box = document.getElementById("moderation-box");
+      box.innerHTML = "";
+      const flagged = room.seats.filter((s) => s.blocked || s.reported > 0 || s.remark);
+      if (!flagged.length) {
+        box.innerHTML = `<div class="list-item"><span>No blocked or reported users in this room.</span></div>`;
+        return;
+      }
+      flagged.forEach((s) => {
+        const row = document.createElement("div");
+        row.className = "list-item";
+        const info = `Mic ${s.seat} (${s.name}) • ${s.blocked ? "BLOCKED" : "Active"} • Reports: ${s.reported}${s.remark ? ` • Note: ${s.remark}` : ""}`;
+        row.innerHTML = `<span>${info}</span>`;
+        if (s.blocked) {
+          const btn = document.createElement("button");
+          btn.className = "btn";
+          btn.type = "button";
+          btn.textContent = "Unblock";
+          btn.onclick = () => { s.blocked = false; render(); };
+          row.appendChild(btn);
+        }
+        box.appendChild(row);
+      });
+    }
+
+    function renderVipTable() {
+      const tbody = document.getElementById("vip-tbody");
+      tbody.innerHTML = "";
+      VIP_PLANS.forEach((p) => {
+        const tr = document.createElement("tr");
+        tr.className = `vip-row ${p.isMax ? "vip-12" : ""}`;
+        tr.innerHTML = `<td>${p.level}</td><td>₹ ${p.price}</td><td>${p.diamonds}</td><td>${p.points}</td>`;
+        tr.onclick = () => openWhatsApp(`Hello, I want to recharge ${p.level} (₹${p.price} • ${p.diamonds} • ${p.points}) in ${getCurrentRoom().name}.`);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function render() {
+      const room = getCurrentRoom();
+      document.getElementById("room-title").textContent = room.name;
+      document.getElementById("room-type-label").textContent = `${room.type} Room`;
+      document.getElementById("diamond-count").textContent = room.diamonds;
+      renderRoomTabs();
+      renderOfficialAdminBar();
+
+      const grid = document.getElementById("seats-grid");
+      grid.innerHTML = "";
+      room.seats.forEach((s) => {
+        const info = resolvePhoto(s);
+        const admin = getAdminState(s);
+        const customFrame = getActiveFrame(s);
+        const vipTag = s.vip ? ` • VIP ${s.vipLevel || 1}` : "";
+        const bondText = s.bondLabel ? `${s.bondLabel}${s.bondPartnerSeat ? ` ♥ Mic ${s.bondPartnerSeat}` : ""}` : "";
+        const card = document.createElement("div");
+        card.className = `seat-card ${room.activeSeat === s.seat ? "active-seat" : ""} ${admin.active ? "admin-seat" : ""} ${s.blocked ? "blocked-seat" : ""}`;
+        card.innerHTML = `
+          <div class="frame-wrap">
+            <img class="avatar-img" src="${info.src}" alt="${s.name}" />
+            ${frameSvg(admin.active, customFrame)}
+          </div>
+          <div class="seat-name">${s.name}${vipTag}</div>
+          <div class="seat-exp">ID:${s.userId} • ${info.text}${admin.active ? ` • Admin ${admin.daysLeft}d` : ""}${customFrame ? ` • ${customFrame.label} (1d)` : ""}${s.remark ? ` • ${s.remark}` : ""}</div>
+          ${admin.active ? `<div class="seat-diamonds">Shift Diamonds: ${admin.diamonds}</div>` : ""}
+          <div class="badge-row">
+            <span class="mic-tag ${s.micOn ? "" : "off"}">${s.micOn ? "Mic ON" : "Mic OFF"}</span>
+            ${s.blocked ? `<span class="block-tag">Blocked</span>` : ""}
+            ${admin.active ? `<span class="admin-tag" data-admin-chip="1">${admin.tag}</span>` : ""}
+            ${bondText ? `<span class="bond-tag">${bondText}</span>` : ""}
+            <span class="official-badge-bottom">Official</span>
+            <span class="vonity-badge">Vonity</span>
+          </div>
+        `;
+        card.onclick = (ev) => {
+          room.activeSeat = s.seat;
+          document.getElementById("name-input").value = s.name;
+          document.getElementById("remark-input").value = s.remark || "";
+          if (ev.target && ev.target.dataset && ev.target.dataset.adminChip && room.type === "Official") {
+            assignAdminByIdInOfficialRoom();
+            return;
+          }
+          render();
+          openProfileSheet();
+        };
+        grid.appendChild(card);
+      });
+      renderPartnerSelect();
+      renderPresets();
+      renderGifts();
+      renderModeration();
+    }
+
+    document.getElementById("open-profile-sheet-btn").onclick = openProfileSheet;
+    document.getElementById("close-sheet-btn").onclick = closeProfileSheet;
+    document.getElementById("profile-sheet").onclick = (e) => {
+      if (e.target.id === "profile-sheet") closeProfileSheet();
+    };
+
+    document.getElementById("sheet-add-btn").onclick = () => {
+      const s = getCurrentRoom().seats.find((x) => x.seat === getCurrentRoom().activeSeat);
+      if (!s) return;
+      s.added = !s.added;
+      document.getElementById("status-note").textContent = s.added ? `Added ${s.name} (ID:${s.userId}).` : `Removed ${s.name} from friends.`;
+      openProfileSheet();
+    };
+
+    document.getElementById("sheet-gift-btn").onclick = () => {
+      closeProfileSheet();
+      document.getElementById("gift-store-panel").scrollIntoView({ behavior: "smooth" });
+    };
+
+    document.getElementById("sheet-admin-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s || s.role === "owner") return;
+      const active = getAdminState(s).active;
+      if (active) {
+        s.adminFrame = false; s.adminTag = null; s.adminExpiresAt = null; s.shiftDiamonds = 0;
+        document.getElementById("status-note").textContent = `Removed Admin from ${s.name}.`;
+      } else {
+        const reward = Math.max(0, Number(document.getElementById("shift-diamonds-input").value) || 0);
+        s.adminFrame = true; s.adminTag = `Admin • ID:${s.userId}`; s.adminExpiresAt = Date.now() + ADMIN_PERK_MS;
+        s.shiftDiamonds = (s.shiftDiamonds || 0) + reward;
+        document.getElementById("status-note").textContent = `Gave 7-day Admin to ${s.name} (ID:${s.userId}).`;
+      }
+      render();
+      openProfileSheet();
+    };
+
+    document.getElementById("sheet-invite-btn").onclick = () => {
+      const s = getCurrentRoom().seats.find((x) => x.seat === getCurrentRoom().activeSeat);
+      if (!s || s.blocked) return;
+      s.micOn = !s.micOn;
+      document.getElementById("status-note").textContent = s.micOn ? `${s.name} invited to mic.` : `${s.name} mic turned off.`;
+      render();
+      openProfileSheet();
+    };
+
+    document.getElementById("sheet-kick-btn").onclick = () => {
+      const s = getCurrentRoom().seats.find((x) => x.seat === getCurrentRoom().activeSeat);
+      if (!s || s.role === "owner") return;
+      s.blocked = true; s.micOn = false;
+      document.getElementById("status-note").textContent = `Kicked & blocked ${s.name} (ID:${s.userId}).`;
+      render();
+      openProfileSheet();
+    };
+
+    document.getElementById("room-admin-id-btn").onclick = assignAdminByIdInOfficialRoom;
+    document.getElementById("room-admin-remove-btn").onclick = () => {
+      const room = getCurrentRoom();
+      if (room.type !== "Official") return;
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s || s.role === "owner") return;
+      s.adminFrame = false; s.adminTag = null; s.adminExpiresAt = null; s.shiftDiamonds = 0;
+      document.getElementById("status-note").textContent = `Removed Admin from ${s.name}.`;
+      render();
+    };
+
+    document.getElementById("create-room-btn").onclick = () => {
+      const name = document.getElementById("new-room-name").value.trim();
+      const type = document.getElementById("new-room-type").value;
+      if (!name) return;
+      const id = "custom_" + Date.now();
+      state.rooms[id] = { id, name, type, diamonds: 25000, activeSeat: 1, seats: createSeats() };
+      state.roomOrder.push(id);
+      state.activeRoomId = id;
+      document.getElementById("new-room-name").value = "";
+      document.getElementById("status-note").textContent = `Created ${type} room "${name}".`;
+      render();
+    };
+
+    document.getElementById("mic-toggle-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s) return;
+      s.micOn = !s.micOn;
+      if (!s.micOn && document.getElementById("pause-with-mic").checked && !audioEl.paused) {
+        audioEl.pause();
+        document.getElementById("play-pause-btn").textContent = "Play";
+      }
+      render();
+    };
+
+    document.getElementById("block-seat-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s || s.role === "owner") return;
+      s.blocked = true; s.micOn = false;
+      document.getElementById("status-note").textContent = `Blocked ${s.name}.`;
+      render();
+    };
+
+    document.getElementById("unblock-seat-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s) return;
+      s.blocked = false;
+      document.getElementById("status-note").textContent = `Unblocked ${s.name}.`;
+      render();
+    };
+
+    document.getElementById("report-seat-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s) return;
+      s.reported += 1;
+      document.getElementById("status-note").textContent = `Reported ${s.name} (Total: ${s.reported}).`;
+      render();
+    };
+
+    document.getElementById("remark-input").oninput = (e) => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (s) { s.remark = e.target.value; renderModeration(); }
+    };
+
+    document.getElementById("music-upload").onchange = (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach((f) => state.playlist.push({ name: f.name, url: URL.createObjectURL(f) }));
+      if (state.currentSongIdx === -1) playSongAt(0);
+      else renderPlaylist();
+    };
+
+    document.getElementById("play-pause-btn").onclick = () => {
+      if (!state.playlist.length) return;
+      if (audioEl.paused) {
+        if (state.currentSongIdx === -1) playSongAt(0);
+        else { audioEl.play().catch(() => {}); document.getElementById("play-pause-btn").textContent = "Pause"; }
+      } else {
+        audioEl.pause();
+        document.getElementById("play-pause-btn").textContent = "Play";
+      }
+    };
+
+    document.getElementById("prev-song-btn").onclick = () => playSongAt(state.currentSongIdx - 1);
+    document.getElementById("next-song-btn").onclick = () => playSongAt(state.currentSongIdx + 1);
+    document.getElementById("volume-slider").oninput = (e) => { audioEl.volume = Number(e.target.value); };
+    audioEl.onended = () => playSongAt(state.currentSongIdx + 1);
+
+    document.getElementById("game-fruit-party").onclick = () => {
+      const room = getCurrentRoom();
+      if (room.diamonds < 50) return;
+      room.diamonds -= 50;
+      const fruits = ["🍒", "🍋", "🍇", "🍉"];
+      const roll = [0, 1, 2].map(() => fruits[Math.floor(Math.random() * fruits.length)]);
+      const win = roll[0] === roll[1] && roll[1] === roll[2] ? 200 : 0;
+      room.diamonds += win;
+      document.getElementById("game-result").textContent = `Fruit Party: ${roll.join(" ")} ${win ? `• Win +${win}!` : "• Try again"}`;
+      render();
+    };
+
+    document.getElementById("game-fruit-game").onclick = () => {
+      const room = getCurrentRoom();
+      if (room.diamonds < 50) return;
+      room.diamonds -= 50;
+      const rewards = [0, 25, 75, 150];
+      const reward = rewards[Math.floor(Math.random() * rewards.length)];
+      room.diamonds += reward;
+      document.getElementById("game-result").textContent = `Fruit Game: Won ${reward} Diamonds.`;
+      render();
+    };
+
+    document.getElementById("game-ludo").onclick = () => {
+      const room = getCurrentRoom();
+      if (room.diamonds < 20) return;
+      room.diamonds -= 20;
+      const dice = Math.floor(Math.random() * 6) + 1;
+      const bonus = dice === 6 ? 80 : 0;
+      room.diamonds += bonus;
+      document.getElementById("game-result").textContent = `Ludo Dice: Rolled ${dice}${bonus ? ` • Six Bonus +${bonus}!` : ""}`;
+      render();
+    };
+
+    document.getElementById("game-truth-dare").onclick = () => {
+      const prompts = [
+        "Truth: Apna favorite song ga kar sunao.",
+        "Dare: Mic 2 wale ko 1 gift bhejo.",
+        "Truth: Room me sabse funny kaun hai?"
+      ];
+      document.getElementById("game-result").textContent = prompts[Math.floor(Math.random() * prompts.length)];
+    };
+
+    document.getElementById("clear-bond-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s) return;
+      if (s.bondPartnerSeat) {
+        const partner = room.seats.find((x) => x.seat === s.bondPartnerSeat);
+        if (partner && partner.bondPartnerSeat === s.seat) { partner.bondLabel = null; partner.bondPartnerSeat = null; }
+      }
+      s.bondLabel = null; s.bondPartnerSeat = null;
+      render();
+    };
+
+    document.querySelectorAll("#gift-tabs .tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("#gift-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeTab = btn.getAttribute("data-tab");
+        renderGifts();
+      };
+    });
+
+    document.getElementById("assign-admin-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s || s.role === "owner") return;
+      const reward = Math.max(0, Number(document.getElementById("shift-diamonds-input").value) || 0);
+      s.adminFrame = true; s.adminTag = `Admin • ID:${s.userId}`; s.adminExpiresAt = Date.now() + ADMIN_PERK_MS;
+      s.shiftDiamonds = (s.shiftDiamonds || 0) + reward;
+      render();
+    };
+
+    document.getElementById("revoke-admin-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (!s || s.role === "owner") return;
+      s.adminFrame = false; s.adminTag = null; s.adminExpiresAt = null; s.shiftDiamonds = 0;
+      render();
+    };
+
+    document.querySelectorAll("[data-recharge]").forEach((btn) => {
+      btn.onclick = () => openWhatsApp(`Hello, I want to recharge ₹${btn.getAttribute("data-recharge")} in ${getCurrentRoom().name}.`);
+    });
+
+    document.getElementById("custom-recharge-btn").onclick = () => {
+      const amt = Number(document.getElementById("custom-amount").value);
+      if (!amt || amt <= 0) return;
+      openWhatsApp(`Hello, I want to do a custom recharge of ₹${amt} in ${getCurrentRoom().name}.`);
+    };
+
+    document.getElementById("name-input").oninput = (e) => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (s && e.target.value.trim()) { s.name = e.target.value; render(); }
+    };
+
+    document.getElementById("photo-input").onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      const reader = new FileReader();
+      reader.onload = () => applyPhotoToSeat(s, reader.result);
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("vip-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (s && s.role !== "owner") { s.vip = !s.vip; s.vipLevel = s.vip ? 1 : 0; if (s.vip) s.expiresAt = null; render(); }
+    };
+
+    document.getElementById("set-vip12-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const s = room.seats.find((x) => x.seat === room.activeSeat);
+      if (s) { s.vip = true; s.vipLevel = 12; s.expiresAt = null; render(); }
+    };
+
+    document.getElementById("expire-btn").onclick = () => {
+      const room = getCurrentRoom();
+      room.seats.forEach((s) => { if (s.role !== "owner") { s.vip = false; s.vipLevel = 0; s.expiresAt = Date.now() - 1000; } });
+      render();
+    };
+
+    document.getElementById("rename-room-btn").onclick = () => {
+      const room = getCurrentRoom();
+      const title = prompt("Room name:", room.name);
+      if (title && title.trim()) { room.name = title.trim(); render(); }
+    };
+
+    document.getElementById("name-input").value = getCurrentRoom().seats[0].name;
+    renderVipTable();
+    render();
+  </script>
+</body>
+</html>
+
+      
