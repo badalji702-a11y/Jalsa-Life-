@@ -68,4 +68,77 @@
     <div class="row"><input id="remark-input" type="text" placeholder="Set Remarks for selected seat" /><button class="btn btn-danger" id="block-seat-btn">Block User</button><button class="btn" id="unblock-seat-btn">Unblock User</button><button class="btn" id="report-seat-btn">Report User</button></div>
     <div style="font-size:12px;color:var(--muted);">Avatar Gallery (Open for all):</div><div class="preset-grid" id="preset-grid"></div>
   </div>
-  
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const state = {
+    selected: 0,
+    seats: Array.from({ length: 10 }, (_, i) => ({
+      name: i === 0 ? "Badal Ji" : `Seat ${i + 1}`,
+      vip: null,
+      admin: false,
+      blocked: false,
+      bond: "No Partner (Single Seat Bond)",
+      remark: ""
+    }))
+  };
+
+  const statusEl = document.getElementById("adminStatus") || (() => {
+    const d = document.createElement("div");
+    d.id = "adminStatus";
+    d.style.cssText = "font-size:12px;color:#b7b0cc;margin-top:8px;";
+    (document.getElementById("official-admin-bar") || document.body).appendChild(d);
+    return d;
+  })();
+
+  const cur = () => state.seats[state.selected];
+  const show = (msg) => {
+    const s = cur();
+    statusEl.textContent = msg || `Seat ${state.selected + 1}: ${s.name} | VIP: ${s.vip || "Off"}`;
+  };
+
+  const findBtn = (txt) => [...document.querySelectorAll("button")].find(b => b.textContent.trim().toLowerCase().includes(txt));
+
+  const grid = document.getElementById("seats-grid");
+  if (grid) {
+    const render = () => {
+      grid.innerHTML = "";
+      state.seats.forEach((s, i) => {
+        const el = document.createElement("div");
+        el.className = "seat-card" + (i === state.selected ? " active" : "");
+        el.style.cssText = "padding:10px;border:1px solid #443961;border-radius:10px;margin:4px;cursor:pointer;";
+        el.innerHTML = `<strong>${s.name}</strong><div>${s.vip ? "VIP " + s.vip : "No VIP"}${s.admin ? " • Admin" : ""}${s.blocked ? " • Blocked" : ""}</div><small>${s.bond}${s.remark ? " | " + s.remark : ""}</small>`;
+        el.onclick = () => { state.selected = i; render(); show(); };
+        grid.appendChild(el);
+      });
+    };
+    render();
+  }
+
+  const byIdOrText = (id, txt, fn) => {
+    const el = document.getElementById(id) || findBtn(txt);
+    if (el) el.addEventListener("click", fn);
+  };
+
+  byIdOrText("toggleVipBtn", "toggle vip", () => { const s = cur(); s.vip = s.vip ? null : 1; show(); grid?.click?.(); location.hash = ""; document.getElementById("seats-grid")?.dispatchEvent(new Event("change")); });
+  byIdOrText("setVip12Btn", "vip 12", () => { cur().vip = 12; show("VIP 12 set"); });
+  byIdOrText("assignAdminBtn", "admin (7d)", () => { cur().admin = true; show("Admin 7d set"); });
+  byIdOrText("removeAdminBtn", "remove admin", () => { cur().admin = false; show("Admin removed"); });
+  byIdOrText("blockUserBtn", "block", () => { cur().blocked = true; show("Blocked"); });
+  byIdOrText("unblockUserBtn", "unblock", () => { cur().blocked = false; show("Unblocked"); });
+  byIdOrText("clearBondBtn", "clear bond", () => { cur().bond = "No Partner (Single Seat Bond)"; show("Bond cleared"); });
+
+  const nameInp = document.getElementById("name-input");
+  if (nameInp) nameInp.addEventListener("change", () => { if (nameInp.value.trim()) { cur().name = nameInp.value.trim(); show("Name updated"); } });
+
+  const remInp = document.getElementById("remark-input");
+  if (remInp) remInp.addEventListener("change", () => { cur().remark = remInp.value.trim(); show("Remark saved"); });
+
+  const sel = document.getElementById("partner-select");
+  if (sel) sel.addEventListener("change", () => { cur().bond = sel.value; show("Bond updated"); });
+
+  show();
+});
+</script>
+</body>
+</html>
+
