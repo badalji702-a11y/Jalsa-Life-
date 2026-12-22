@@ -493,7 +493,7 @@
         avatar: saved?.avatar || '',
         frame: saved?.frame || 'official',
         vip: Math.min(10, Math.max(0, Number(saved?.vip) || 0)),
-        diamonds: Math.max(0, Number(saved?.diamonds) || 0),
+        diamonds: Math.max(0, Number(saved?.diamonds)18000
         seat: Number.isInteger(saved?.seat) ? saved.seat : null,
         qrCode: saved?.qrCode || ''
       };
@@ -502,7 +502,7 @@
     const me = loadUser();
     window.me = me;
     window.OWNER_INSTAGRAM_URL = OWNER_INSTAGRAM_URL;
-    let selectedPack = VIP_PACKS[0];
+    let selectedPack = VIP:10
     let activeFilter = 'All';
     let activeRoom = ROOMS[0];
     let activeGiftCat = 'Gift';
