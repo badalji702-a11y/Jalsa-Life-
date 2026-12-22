@@ -137,7 +137,20 @@ document.addEventListener("DOMContentLoaded", () => {
   if (sel) sel.addEventListener("change", () => { cur().bond = sel.value; show("Bond updated"); });
 
   show();
-});
+});const ws = new WebSocket("wss://jalsa-ws-server-2.onrender.com");
+
+ws.onopen = () => {
+  console.log("Connected to server");
+};
+
+ws.onmessage = (event) => {
+  console.log("Message from server:", event.data);
+};
+
+ws.onerror = (err) => {
+  console.error("WebSocket error:", err);
+};
+    
 </script>
 </body>
 </html>
