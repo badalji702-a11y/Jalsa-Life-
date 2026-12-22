@@ -1,1 +1,71 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jalsa Life - Official Room (VIP 1–12, PK & Gift Store)</title>
+  <style>
+    :root { --bg: #0f0d14; --surface: #1b1724; --card: #241f30; --border: #3a324d; }
+       :root { --pink: #ec4899; --purple: #8b5cf6; --red: #ef4444; --gold: #f5c451; --text: #f5f3f9; --muted: #a59eb8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .topbar, .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .topbar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .brand-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .brand { font-weight: 800; font-size: 17px; } .ig-link { color: #f9a8d4; font-size: 12px; font-weight: 700; text-decoration: none; }
+        .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: linear-gradient(90deg, var(--pink), var(--purple)); border: none; color: #fff; }
+        .pk-panel { background: linear-gradient(135deg, rgba(236, 72, 153, 0.16), rgba(59, 130, 246, 0.16)); border: 1.5px solid #f472b6; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .pk-header, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .pk-header { justify-content: space-between; }
+        .pk-score-wrap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; text-align: center; }
+    .pk-side { background: rgba(15, 13, 20, 0.65); border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 4px; }
+        .official-admin-bar { background: linear-gradient(90deg, rgba(217, 119, 6, 0.18), rgba(245, 196, 81, 0.12)); border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .admin-trigger { background: linear-gradient(90deg, #f59e0b, #eab308); color: #161006; border: none; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 900; cursor: pointer; } .admin-list { font-size: 11px; color: var(--gold); }
+        input, select { flex: 1; min-width: 130px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .room-tabs, .tab-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .room-btn, .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .room-btn.active, .tab-btn.active { background: linear-gradient(90deg, var(--pink), var(--purple)); color: #fff; border-color: transparent; }
+        .preset-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .preset-btn { background: transparent; border: 2px solid var(--border); border-radius: 50%; padding: 2px; cursor: pointer; aspect-ratio: 1 / 1; overflow: hidden; }
+    .preset-btn.active { border-color: var(--pink); } .preset-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+       .seats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .seat-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .seat-card.active-seat { border-color: var(--red); } .seat-card.admin-seat { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(245, 196, 81, 0.25); } .seat-card.blocked-seat { opacity: 0.55; border-color: var(--red); }
+       .frame-wrap { position: relative; width: 92px; height: 92px; display: grid; place-items: center; }
+    .avatar-img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; z-index: 1; }
+    .frame-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+        .seat-name { font-size: 13px; font-weight: 700; text-align: center; } .seat-exp { font-size: 10px; color: var(--muted); text-align: center; } .seat-diamonds { font-size: 10px; color: var(--gold); font-weight: 700; }
+    .badge-row { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+        .lv-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #6366f1; color: #e0e7ff; }
+    .admin-tag { background: linear-gradient(90deg, #f59e0b, #eab308); color: #161006; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+    .bond-tag { background: linear-gradient(90deg, #f43f5e, #ec4899); color: #fff; font-size: 10px; font-weight: 900; padding: 2px 9px; border-radius: 999px; border: 1px solid #fecdd3; }
+        .vip-box { background: #0d0906; border: 1.5px solid #d49b35; border-radius: 10px; padding: 10px; overflow-x: auto; }
+    .vip-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 460px; } .vip-table th, .vip-table td { border: 1px solid rgba(212, 155, 53, 0.55); padding: 7px 9px; text-align: left; }
+    .vip-table th { color: var(--gold); } .vip-row { cursor: pointer; } .vip-row:hover { background: rgba(245, 196, 81, 0.12); } .vip-12 td { color: var(--pink); font-weight: 700; }
+       .sheet { width: 100%; max-width: 520px; background: #fff; color: #18181b; border-radius: 22px 22px 0 0; padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .sheet-top { display: flex; justify-content: space-between; align-items: center; } .sheet-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 3px solid #ec4899; margin: 0 auto; display: block; }
+    .sheet-name { text-align: center; font-size: 18px; font-weight: 800; } .sheet-id { text-align: center; font-size: 12px; color: #71717a; } .sheet-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+        .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #eef2ff; color: #3730a3; } .pill.admin { background: #ede9fe; color: #6d28d9; } .pill.vip { background: #1e293b; color: #f5c451; }
+    .gift-wall { background: linear-gradient(90deg, #4f46e5, #9333ea); color: #fff; border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+    .sheet-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .cta-add { background: linear-gradient(90deg, #38bdf8, #2563eb); color: #fff; border: none; border-radius: 999px; padding: 11px; font-weight: 800; cursor: pointer; } .cta-gift { background: linear-gradient(90deg, #e879f9, #a855f7); color: #fff; border: none; border-radius: 999px; padding: 11px; font-weight: 800; cursor: pointer; }
+    .sheet-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid #e4e4e7; padding-top: 10px; } .sheet-act-btn { background: #f4f4f5; color: #27272a; border: 1px solid #e4e4e7; border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 800; cursor: pointer; } .sheet-act-btn.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand-wrap"><div class="brand" id="room-title">Jalsa Official Room</div><a class="ig-link" id="ig-link" href="https://instagram.com/your_id" target="_blank" rel="noopener">@your_id</a></div>
+    <div class="row"><button class="btn btn-primary" data-recharge="10">₹10</button><button class="btn btn-primary" data-recharge="20">₹20</button><button class="btn" data-recharge="50">₹50</button><input id="custom-amount" type="number" min="1" placeholder="Custom ₹" style="max-width:105px;" /><button class="btn btn-primary" id="custom-recharge-btn">Recharge</button><button class="btn" id="rename-room-btn">+ Rename Room</button></div>
+  </div>
+    <div class="panel">
+    <div class="row" style="justify-content:space-between;"><strong style="font-size:13px;">New User Auto-Room (हर नए यूज़र का अपना रूम)</strong><span style="font-size:11px;color:var(--gold);" id="current-user-badge">Guest Mode</span></div>
+    <div class="row"><input id="user-id-input" type="text" placeholder="Enter User ID (e.g. 889900)" style="max-width:180px;" /><input id="user-name-input" type="text" placeholder="Your Name (e.g. Rahul)" /><button class="btn btn-primary" id="auto-room-btn" type="button">Enter / Create My Room</button></div>
+    </div>
+   <div class="official-admin-bar" id="official-admin-bar" style="display:none;"><div class="row"><button class="admin-trigger" id="room-admin-id-btn" type="button">Admin (Enter ID)</button><span class="admin-list" id="official-admin-list">Official Room Admins: None</span></div><button class="btn" id="room-admin-remove-btn" type="button">Remove Selected Seat Admin</button></div>
+  <div class="panel">
+    <div class="row"><input id="name-input" type="text" placeholder="Change name (Mic 1 = Permanent)" /><label class="btn">Upload Photo <input type="file" id="photo-input" accept="image/*" hidden /></label><button class="btn btn-gold" id="open-profile-sheet-btn" type="button">Profile Sheet</button><button class="btn" id="mic-toggle-btn">Mic On/Off</button><button class="btn" id="vip-btn">Toggle VIP</button><button class="btn" id="set-vip12-btn">Set VIP 12</button><button class="btn" id="expire-btn">Test 1M Expire</button></div>
+    <div class="row"><input id="shift-diamonds-input" type="number" min="0" value="200" placeholder="Shift Diamonds" style="max-width:130px;" /><button class="btn btn-gold" id="assign-admin-btn">Assign Admin (7d)</button><button class="btn" id="revoke-admin-btn">Remove Admin</button></div>
+    <div class="row"><select id="partner-seat-select" style="max-width:220px;"><option value="">No Partner (Single Seat Bond)</option></select><button class="btn" id="clear-bond-btn">Clear Bond</button></div>
+    <div class="row"><input id="remark-input" type="text" placeholder="Set Remarks for selected seat" /><button class="btn btn-danger" id="block-seat-btn">Block User</button><button class="btn" id="unblock-seat-btn">Unblock User</button><button class="btn" id="report-seat-btn">Report User</button></div>
+    <div style="font-size:12px;color:var(--muted);">Avatar Gallery (Open for all):</div><div class="preset-grid" id="preset-grid"></div>
+  </div>
+  
