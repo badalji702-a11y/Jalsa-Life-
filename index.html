@@ -1,1 +1,359 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jalsa Live — Official Room & Voice Seats</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: #151926;
+      --card-2: #1d2336;
+      --text: #f3f5fa;
+      --muted: #9aa3b8;
+      --accent: #ff4d8d;
+      --accent-2: #7c5cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 92px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: rgba(11,13,20,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.3px; }
+    .pill {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .container { max-width: 920px; margin: 0 auto; padding: 14px; }
+    .banner {
+      background: linear-gradient(135deg, rgba(255,77,141,0.18), rgba(124,92,255,0.22));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .muted { color: var(--muted); font-size: 13px; }
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .seat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .seat-card:hover { transform: translateY(-2px); }
+    .seat-card.taken { border-color: rgba(255,77,141,0.55); }
+    .seat-card.talking {
+      outline: 2px solid var(--ok);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
+    }
+    .frame-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 8px;
+    }
+    .frame-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--card-2);
+    }
+    .frame-ring {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      pointer-events: none;
+    }
+    .official-red-frame {
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+      border: 3px solid #ef4444;
+      box-shadow:
+        0 0 0 2px rgba(254, 202, 202, 0.55),
+        0 0 14px rgba(239, 68, 68, 0.85),
+        inset 0 0 8px rgba(127, 29, 29, 0.75);
+      pointer-events: none;
+    }
+    .official-red-frame::after {
+      content: "♛";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      color: #fecaca;
+      text-shadow: 0 0 6px #ef4444;
+    }
+    .official-tag-pink {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #fff;
+      background: linear-gradient(135deg, #ec4899, #f472b6);
+      box-shadow: 0 2px 8px rgba(236, 72, 153, 0.45);
+    }
+    .admin-badge {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #7c5cff, #2563eb);
+    }
+    .name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+    }
+    .name-text {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tiny-mic {
+      width: 10px;
+      height: 10px;
+      flex-shrink: 0;
+      display: inline-grid;
+      place-items: center;
+      font-size: 9px;
+      line-height: 1;
+      border-radius: 50%;
+      color: #9ca3af;
+      opacity: 0.45;
+    }
+    .tiny-mic.is-muted { color: #f87171; opacity: 0.85; }
+    .tiny-mic.is-speaking {
+      color: #22c55e;
+      background: rgba(34, 197, 94, 0.2);
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.9);
+      animation: micBlink 0.45s steps(1, end) infinite;
+    }
+    @keyframes micBlink {
+      0%, 100% { opacity: 1; transform: scale(1.08); }
+      50% { opacity: 0.15; transform: scale(0.85); }
+    }
+    .ig-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e1306c, #833ab4);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-live {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #07130b;
+      border: none;
+    }
+    .voice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <linearGradient id="vipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f59e0b" />
+        <stop offset="100%" stop-color="#ec4899" />
+      </linearGradient>
+    </defs>
+    <symbol id="frame-vip" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="url(#vipGrad)" stroke-width="5" />
+    </symbol>
+  </svg>
+
+  <header>
+    <div class="brand-group">
+      <div class="brand">Jalsa Live</div>
+      <a class="ig-chip" href="https://www.instagram.com/mr_badal_10_302/" rel="noopener noreferrer">
+        📸 @mr_badal_10_302
+      </a>
+    </div>
+    <span class="pill">Official Room · 10 Seats</span>
+  </header>
+
+  <div class="container">
+    <div class="banner">
+      <div>
+        <div style="font-weight:700;">Jalsa Life ऑफिशियल रूम</div>
+        <div class="muted" id="seatSummary">Active Seat: None</div>
+      </div>
+      <button type="button" class="btn" onclick="leaveSeat()">Leave Seat</button>
+    </div>
+
+    <div class="grid-5" id="micSeats"></div>
+
+    <div class="voice-bar">
+      <button type="button" class="btn btn-live" id="micToggleBtn" onclick="toggleMic()">Mic: Off (Mute)</button>
+      <button type="button" class="btn" id="speakerBtn" onclick="toggleSpeaker()">Speaker: On 🔊</button>
+      <span class="muted" id="micStatusText">Seat join karke mic on/off karein</span>
+    </div>
+  </div>
+
+  <script>
+    const defaultAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" fill="#252c44"/><circle cx="40" cy="32" r="14" fill="#9aa3b8"/><path d="M16 70c4-14 44-14 48 0" fill="#9aa3b8"/></svg>'
+    );
+    const state = { mySeat: -1, seats: Array(10).fill(null), admins: [] };
+    let micMuted = true;
+    let speakerMuted = false;
+
+    function isRoomAdmin(userId) {
+      return state.admins.some(a => String(a.id || "").toLowerCase() === String(userId || "").toLowerCase());
+    }
+
+    function renderSeats() {
+      const grid = document.getElementById("micSeats");
+      grid.innerHTML = state.seats.map((seat, i) => {
+        const isMine = i === state.mySeat;
+        const showOfficial = isMine || (i === 0 && !seat && state.mySeat === -1);
+        const isSpeaking = Boolean(seat?.talking) && (!isMine || !micMuted);
+        const label = seat ? seat.name : `Mic ${i + 1}`;
+        let micClass = "tiny-mic";
+        let micSymbol = "";
+        if (seat) {
+          micSymbol = "🎙";
+          if (isSpeaking) micClass += " is-speaking";
+          else if (isMine && micMuted) { micClass += " is-muted"; micSymbol = "🔇"; }
+        }
+        return `
+          <div class="seat-card ${seat ? "taken" : ""} ${isSpeaking ? "talking" : ""}" onclick="takeSeat(${i})">
+            <div class="frame-wrap">
+              <img class="frame-avatar" src="${seat ? seat.avatar : defaultAvatar}" alt="Seat ${i + 1}" />
+              ${showOfficial ? `<div class="official-red-frame"></div>` : ""}
+              ${seat && !showOfficial ? `<svg class="frame-ring" viewBox="0 0 100 100"><use href="#frame-vip" /></svg>` : ""}
+            </div>
+            <div class="name-row">
+              <span class="name-text">${label}</span>
+              ${micSymbol ? `<span class="${micClass}">${micSymbol}</span>` : ""}
+            </div>
+            ${showOfficial ? `<div class="official-tag-pink">Official</div>` : ""}
+            ${seat && isRoomAdmin(seat.userId) ? `<div class="admin-badge">Admin</div>` : ""}
+          </div>
+        `;
+      }).join("");
+      document.getElementById("seatSummary").textContent =
+        `Active Seat: ${state.mySeat === -1 ? "None" : `Mic ${state.mySeat + 1}`}`;
+    }
+
+    function takeSeat(i) {
+      if (state.seats[i] && state.mySeat !== i) return;
+      if (state.mySeat !== -1 && state.mySeat !== i) state.seats[state.mySeat] = null;
+      state.mySeat = i;
+      state.seats[i] = { name: `User ${i + 1}`, userId: "user_owner", avatar: defaultAvatar, talking: false };
+      renderSeats();
+    }
+
+    function leaveSeat() {
+      if (state.mySeat === -1) return;
+      state.seats[state.mySeat] = null;
+      state.mySeat = -1;
+      micMuted = true;
+      document.getElementById("micToggleBtn").textContent = "Mic: Off (Mute)";
+      renderSeats();
+    }
+
+    function toggleMic() {
+      if (state.mySeat === -1) return;
+      micMuted = !micMuted;
+      const btn = document.getElementById("micToggleBtn");
+      const status = document.getElementById("micStatusText");
+      if (micMuted) {
+        btn.textContent = "Mic: Muted";
+        if (state.seats[state.mySeat]) state.seats[state.mySeat].talking = false;
+        status.textContent = "Aap mute hain";
+      } else {
+        btn.textContent = "Mic: Live (Unmuted)";
+        if (state.seats[state.mySeat]) state.seats[state.mySeat].talking = true;
+        status.textContent = "Mic unmuted";
+      }
+      renderSeats();
+    }
+
+    function toggleSpeaker() {
+      speakerMuted = !speakerMuted;
+      document.getElementById("speakerBtn").textContent = speakerMuted ? "Speaker: Off 🔇" : "Speaker: On 🔊";
+    }
+
+    renderSeats();
+  </script>
+</body>
+</html>
 
