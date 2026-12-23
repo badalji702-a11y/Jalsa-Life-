@@ -6,7 +6,8 @@
   <title>Jalsa Live</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <style>
+  <style> <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+    
     * { -webkit-tap-highlight-color: transparent; user-select: none; }
     body { background: #090512; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; margin: 0; min-height: 100vh; }
     .app-shell { width: 100%; max-width: 430px; height: 100vh; max-height: 920px; background: linear-gradient(180deg, #1b1033 0%, #100920 60%, #090512 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
@@ -156,7 +157,9 @@
       <div class="relative z-10 flex justify-between items-center">
         <div class="bg-black/50 px-3 py-1.5 rounded-full text-xs font-bold"><span class="text-red-400 mr-1">● LIVE</span><span id="stream-title-text">Jalsa Live Stream</span></div>
         <button onclick="stopLiveStream()" class="bg-red-600 px-3 py-1.5 rounded-full text-xs font-bold">Stop Live</button>
-      </div>
+      </div> <div id="remote-audio-box" class="hidden"></div>
+<button onclick="enableRoomAudio()" class="px-3 py-2 rounded-full bg-cyan-500 text-black text-xs font-bold">Listen</button>
+      
       <div class="relative z-10 space-y-2">
         <div id="stream-chat" class="bg-black/45 rounded-2xl p-3 text-xs space-y-1 max-h-32 overflow-y-auto"><p><span class="text-amber-300 font-bold">Official:</span> Live stream has started!</p></div>
         <div class="flex gap-2">
@@ -322,7 +325,26 @@
     function openMiniProfile(n,id){ document.getElementById('mp-name').textContent = n; document.getElementById('mp-id').textContent = 'ID: '+id; openSheet('mini-profile-sheet'); }
     let tTimer; function toast(m){ const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tTimer); tTimer = setTimeout(() => el.classList.remove('show'), 2000); }
     renderVipChart(); updateDiamonds(); applyUserVisuals(); renderAvatars(); applyOwnerVisibility(); renderAdminList();
-  </script>
+  </script>let lkRoom = null;
+
+async function joinVoiceAudio(wsUrl, token) {
+  if (!window.LivekitClient) return toast('LiveKit SDK missing');
+  lkRoom = new window.LivekitClient.Room();
+  lkRoom.on(window.LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+    if (track.kind === 'audio') {
+      const el = track.attach();
+      document.getElementById('remote-audio-box').appendChild(el);
+    }
+  });
+  await lkRoom.connect(wsUrl, token);
+}
+
+async function enableRoomAudio() {
+  if (!lkRoom) return toast('Connect room first');
+  await lkRoom.startAudio();
+  toast('Audio listening enabled');
+}
+  
 </body>
 </html>
 
