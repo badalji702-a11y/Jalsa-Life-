@@ -1,1 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jalsa Live</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * { -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { background: #090512; color: #ffffff; font-family: system-ui, -apple-system, sans-serif; display: flex; justify-content: center; margin: 0; min-height: 100vh; }
+    .app-shell { width: 100%; max-width: 430px; height: 100vh; max-height: 920px; background: linear-gradient(180deg, #1b1033 0%, #100920 60%, #090512 100%); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .scroll-area { flex: 1; overflow-y: auto; padding-bottom: 84px; scrollbar-width: none; }
+    .scroll-area::-webkit-scrollbar { display: none; }
+    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 68px; background: rgba(16, 9, 32, 0.96); border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-around; z-index: 40; }
+    .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; color: #8b7fa8; font-size: 11px; }
+    .nav-btn.active { color: #e879f9; }
+    .overlay-screen { position: absolute; inset: 0; z-index: 50; display: none; flex-direction: column; overflow-y: auto; }
+    .overlay-screen.show { display: flex; }
+    .sheet-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.7); z-index: 70; display: none; align-items: flex-end; justify-content: center; }
+    .sheet-backdrop.show { display: flex; }
+    .sheet-box { width: 100%; background: #160e29; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 16px; max-height: 82%; overflow-y: auto; }
+    .toast { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); background: #1a1030; border: 1px solid #d946ef; color: #fff; padding: 7px 16px; border-radius: 999px; font-size: 12px; z-index: 120; opacity: 0; pointer-events: none; transition: 0.2s; }
+    .toast.show { opacity: 1; }
+    .beauty-filter { filter: brightness(1.12) contrast(1.06) saturate(1.18); }
+    .official-frame { border: 3px solid #facc15 !important; box-shadow: 0 0 0 2px #a855f7, 0 0 16px rgba(250, 204, 21, 0.75); }
+    .frame-volunteer-top1 { border: 3px solid #fbbf24 !important; box-shadow: 0 0 0 2px #fef08a, 0 0 16px rgba(251, 191, 36, 0.85); }
+    .frame-volunteer-top2 { border: 3px solid #c084fc !important; box-shadow: 0 0 0 2px #e9d5ff, 0 0 14px rgba(192, 132, 252, 0.75); }
+    .frame-volunteer-top3 { border: 3px solid #38bdf8 !important; box-shadow: 0 0 0 2px #bae6fd, 0 0 14px rgba(56, 189, 248, 0.75); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="toast" class="toast">Jalsa Live</div>
+    <input id="vip-photo-input" type="file" accept="image/*" class="hidden" onchange="handleVipPhotoChange(event)" />
+
+    <div id="screen-home" class="scroll-area px-3 pt-4">
+      <div class="flex items-center justify-between mb-4">
+        <a href="https://www.instagram.com/mr_badal_10_302/" onclick="openInstagram(event)" class="flex items-center gap-2 text-2xl font-black italic">
+          <span>Jalsa Live</span><i class="fa-brands fa-instagram text-pink-400 text-lg not-italic"></i>
+        </a>
+        <div class="flex items-center gap-2">
+          <button onclick="openSheet('vip-table-sheet')" class="flex items-center gap-1 bg-white/10 px-2.5 py-1 rounded-full text-xs font-bold"><i class="fa-solid fa-gem text-cyan-400"></i><span class="diamond-count">10</span></button>
+          <button onclick="openOverlay('vip-screen')" class="w-8 h-8 rounded-full bg-amber-500/20 text-amber-300"><i class="fa-solid fa-crown"></i></button>
+          <button onclick="openOverlay('volunteer-screen')" class="w-8 h-8 rounded-full bg-purple-500/20 text-purple-300"><i class="fa-solid fa-award"></i></button>
+        </div>
+      </div>
+      <div onclick="openSheet('vip-table-sheet')" class="cursor-pointer rounded-2xl p-4 mb-4 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500">
+        <p class="text-[11px] font-bold uppercase">First Charge Package</p>
+        <p class="text-lg font-black">3x Rebate + Free Frame</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <button onclick="openOverlay('live-room-screen')" class="rounded-2xl p-4 bg-purple-700/60 text-left font-bold text-sm">10-Mic Room</button>
+        <button onclick="openOverlay('go-live-screen')" class="rounded-2xl p-4 bg-fuchsia-700/60 text-left font-bold text-sm">Go Live Camera</button>
+        <button onclick="openOverlay('intimacy-screen')" class="rounded-2xl p-4 bg-rose-700/60 text-left font-bold text-sm">Intimacy Center</button>
+        <button onclick="openSheet('avatar-sheet')" class="rounded-2xl p-4 bg-indigo-700/60 text-left font-bold text-sm">Avatars</button>
+      </div>
+    </div>
+
+    <div id="screen-live" class="scroll-area px-3 pt-3 hidden">
+      <div class="rounded-2xl p-4 mb-3 text-center bg-gradient-to-r from-purple-900 via-fuchsia-700 to-pink-700">
+        <h2 class="text-xl font-black italic">Jalsa Singer</h2>
+        <p class="text-[11px] text-yellow-200">11/12/2026 - 23/12/2026</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div onclick="openOverlay('live-room-screen')" class="cursor-pointer bg-white/5 rounded-2xl overflow-hidden">
+          <img src="https://i.pravatar.cc/300?img=47" class="w-full h-36 object-cover" />
+          <div class="p-2"><p class="text-xs font-bold">Punishment pk</p><p class="text-[10px] text-gray-400">RIDDHI · 534</p></div>
+        </div>
+        <div onclick="openOverlay('live-stream-screen')" class="cursor-pointer bg-white/5 rounded-2xl overflow-hidden">
+          <img src="https://i.pravatar.cc/300?img=11" class="my-avatar w-full h-36 object-cover" />
+          <div class="p-2"><p class="text-xs font-bold">Live Stream</p><p class="text-[10px] text-amber-300">Official · VIP 12</p></div>
+        </div>
+      </div>
+      <button onclick="openOverlay('go-live-screen')" class="fixed bottom-20 right-5 w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-fuchsia-600 shadow-lg flex items-center justify-center text-xl"><i class="fa-solid fa-video"></i></button>
+    </div>
+
+    <div id="screen-room" class="scroll-area px-3 pt-4 hidden">
+      <div onclick="openOverlay('live-room-screen')" class="cursor-pointer bg-white/5 border border-purple-400/30 rounded-2xl p-4 flex justify-between items-center">
+        <div><p class="font-bold text-sm">10-Mic Room</p><p class="text-xs text-gray-400">ID: 205815373</p></div>
+        <span class="bg-pink-500 text-xs font-bold px-2.5 py-1 rounded-full">10 Seats</span>
+      </div>
+    </div>
+
+    <div id="screen-messages" class="scroll-area px-3 pt-4 hidden">
+      <div onclick="openMiniProfile('JACK','367487478')" class="cursor-pointer bg-white/5 rounded-2xl p-3 flex items-center gap-3">
+        <img src="https://i.pravatar.cc/100?img=12" class="w-11 h-11 rounded-full" />
+        <div><p class="text-sm font-bold">JACK <span class="text-[10px] text-blue-400">Official</span></p><p class="text-xs text-gray-400">Welcome to Jalsa Live!</p></div>
+      </div>
+    </div>
+
+    <div id="screen-mine" class="scroll-area px-4 pt-5 hidden">
+      <div class="flex items-center gap-3 mb-4">
+        <img src="https://i.pravatar.cc/100?img=11" class="my-avatar official-frame w-16 h-16 rounded-full object-cover cursor-pointer" onclick="triggerVipPhotoUpload()" />
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h2 class="text-lg font-bold">User</h2>
+            <span class="official-badge bg-amber-400 text-black text-[10px] font-black px-2 py-0.5 rounded-full">Official</span>
+          </div>
+          <p class="text-xs text-gray-400">ID: 573922091 · <span class="vip-label text-amber-300 font-bold">VIP 12</span></p>
+        </div>
+      </div>
+      <div class="flex gap-2 mb-4">
+        <button onclick="triggerVipPhotoUpload()" class="flex-1 bg-amber-400 text-black py-2 rounded-xl text-xs font-bold">Change Photo (VIP)</button>
+        <button onclick="openSheet('avatar-sheet')" class="bg-white/10 px-3 py-2 rounded-xl text-xs font-bold">Avatars</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center bg-white/5 rounded-2xl p-3">
+        <div><p class="font-bold">46</p><p class="text-[10px] text-gray-400">Following</p></div>
+        <div><p class="font-bold">3065</p><p class="text-[10px] text-gray-400">Followers</p></div>
+        <div><p class="font-bold">4308</p><p class="text-[10px] text-gray-400">Visitors</p></div>
+      </div>
+    </div>
+        <div id="live-room-screen" class="overlay-screen bg-[#261228] p-3">
+      <div class="flex justify-between items-center mb-3">
+        <div><p class="text-sm font-bold">Jalsa Voice Room (10 Seats)</p><p class="text-[10px] text-gray-300">ID: 205815373</p></div>
+        <button onclick="closeOverlay('live-room-screen')" class="w-8 h-8 rounded-full bg-white/15"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="seats-grid" class="grid grid-cols-5 gap-2.5 flex-1 content-start"></div>
+      <div class="flex items-center justify-between pt-2 border-t border-white/10">
+        <div class="flex gap-2">
+          <button onclick="toggleMic(this)" class="w-9 h-9 rounded-full bg-white/15"><i class="fa-solid fa-microphone"></i></button>
+          <button onclick="openSheet('music-sheet')" class="w-9 h-9 rounded-full bg-white/15"><i class="fa-solid fa-music text-cyan-300"></i></button>
+          <button id="owner-admin-btn" onclick="openSheet('admin-panel-sheet')" class="hidden px-3 py-2 rounded-full bg-amber-400 text-black text-xs font-bold"><i class="fa-solid fa-user-shield mr-1"></i>Admin</button>
+        </div>
+        <button onclick="openSheet('gift-sheet')" class="px-4 py-2 rounded-full bg-gradient-to-r from-pink-500 to-amber-500 text-xs font-bold">Gifts</button>
+      </div>
+    </div>
+
+    <div id="go-live-screen" class="overlay-screen bg-[#1a1622] justify-between p-4 relative">
+      <img id="preview-cam-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=75" class="absolute inset-0 w-full h-full object-cover opacity-80" />
+      <video id="real-camera" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover hidden"></video>
+      <div class="relative z-10">
+        <button onclick="closeGoLive()" class="w-9 h-9 rounded-full bg-black/50 mb-3"><i class="fa-solid fa-xmark"></i></button>
+        <div class="bg-black/50 rounded-2xl p-3 flex items-center gap-3">
+          <img src="https://i.pravatar.cc/100?img=11" class="my-avatar official-frame w-16 h-16 rounded-xl object-cover" />
+          <div class="flex-1">
+            <input id="live-title-input" type="text" placeholder="Add live title" class="bg-transparent border-b border-white/30 w-full text-sm font-bold outline-none pb-1 mb-1" />
+            <p class="text-xs text-amber-300">Official · VIP 12</p>
+          </div>
+        </div>
+      </div>
+      <div class="relative z-10 space-y-3">
+        <div class="grid grid-cols-5 gap-2 text-center text-[10px]">
+          <button onclick="enableRealCamera()" class="bg-black/50 p-2.5 rounded-xl"><i class="fa-solid fa-camera block text-base mb-1"></i>Camera</button>
+          <button onclick="toggleBeauty()" class="bg-black/50 p-2.5 rounded-xl"><i class="fa-solid fa-wand-magic-sparkles block text-base mb-1"></i>Beauty</button>
+          <button onclick="toast('Effects')" class="bg-black/50 p-2.5 rounded-xl"><i class="fa-regular fa-face-smile block text-base mb-1"></i>Effects</button>
+          <button onclick="toast('Host Center')" class="bg-black/50 p-2.5 rounded-xl"><i class="fa-solid fa-shield block text-base mb-1"></i>Host</button>
+          <button onclick="flipCamera()" class="bg-black/50 p-2.5 rounded-xl"><i class="fa-solid fa-camera-rotate block text-base mb-1"></i>Flip</button>
+        </div>
+        <button id="start-live-btn" onclick="startLive()" class="w-full py-3.5 rounded-full bg-gradient-to-r from-purple-600 to-fuchsia-600 font-extrabold">Start Live</button>
+      </div>
+    </div>
+
+    <div id="live-stream-screen" class="overlay-screen bg-[#11081c] justify-between p-4 relative">
+      <img id="stream-bg-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=700&q=75" class="absolute inset-0 w-full h-full object-cover opacity-70" />
+      <div class="relative z-10 flex justify-between items-center">
+        <div class="bg-black/50 px-3 py-1.5 rounded-full text-xs font-bold"><span class="text-red-400 mr-1">● LIVE</span><span id="stream-title-text">Jalsa Live Stream</span></div>
+        <button onclick="stopLiveStream()" class="bg-red-600 px-3 py-1.5 rounded-full text-xs font-bold">Stop Live</button>
+      </div>
+      <div class="relative z-10 space-y-2">
+        <div id="stream-chat" class="bg-black/45 rounded-2xl p-3 text-xs space-y-1 max-h-32 overflow-y-auto"><p><span class="text-amber-300 font-bold">Official:</span> Live stream has started!</p></div>
+        <div class="flex gap-2">
+          <input id="stream-msg-input" type="text" placeholder="Type a message..." class="flex-1 bg-black/55 rounded-full px-3 py-2 text-xs outline-none" />
+          <button onclick="sendStreamMsg()" class="bg-purple-600 px-4 rounded-full text-xs font-bold">Send</button>
+          <button onclick="openSheet('gift-sheet')" class="bg-amber-500 text-black px-3 rounded-full text-xs font-bold">Gift</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="vip-screen" class="overlay-screen bg-[#17110d] p-4">
+      <div class="flex justify-between items-center mb-4"><button onclick="closeOverlay('vip-screen')"><i class="fa-solid fa-arrow-left"></i></button><h2 class="font-bold text-amber-200">Jalsa VIP</h2><button onclick="openSheet('vip-table-sheet')" class="text-xs text-amber-300">Chart</button></div>
+      <div class="bg-amber-900/30 border border-amber-500/30 rounded-2xl p-4 mb-4 flex items-center gap-3">
+        <img src="https://i.pravatar.cc/100?img=11" class="my-avatar official-frame w-14 h-14 rounded-full object-cover" />
+        <div><p class="font-bold text-amber-100">User <span class="official-badge bg-amber-400 text-black text-[10px] font-black px-1.5 py-0.5 rounded-full">Official</span></p><p class="text-xs text-amber-300"><span class="vip-label font-bold">VIP 12</span> · Points: <span id="vip-points-val">400,000</span></p><p class="text-[11px] text-amber-200/70">Valid time: 2027-01-02</p></div>
+      </div>
+      <button onclick="triggerVipPhotoUpload()" class="w-full py-2.5 mb-2 rounded-full bg-white/10 border border-amber-400/50 text-amber-200 text-xs font-bold">VIP Photo Upload / Change</button>
+      <button onclick="openSheet('vip-table-sheet')" class="w-full py-3 rounded-full bg-amber-400 text-black font-bold">Recharge (VIP 1 - VIP 12)</button>
+    </div>
+
+    <div id="volunteer-screen" class="overlay-screen bg-[#121c36] p-4 text-center">
+      <div class="flex justify-between mb-3"><button onclick="closeOverlay('volunteer-screen')"><i class="fa-solid fa-arrow-left"></i></button><span>Volunteer Recruitment</span><span></span></div>
+      <p class="text-sm text-blue-100 mb-4">Stay online for 2 hours daily to earn <b>200-400 diamonds</b> per week.</p>
+      <div class="grid grid-cols-3 gap-2 mb-4 text-xs font-bold"><div class="bg-white/10 p-3 rounded-xl border border-yellow-400">Top 1</div><div class="bg-white/10 p-3 rounded-xl border border-purple-300">Top 2</div><div class="bg-white/10 p-3 rounded-xl border border-cyan-300">Top 3</div></div>
+      <p class="text-yellow-300 font-bold text-sm">Shift reward * 200</p>
+    </div>
+
+    <div id="intimacy-screen" class="overlay-screen bg-[#290c36] p-4">
+      <div class="flex justify-between mb-4"><button onclick="closeOverlay('intimacy-screen')"><i class="fa-solid fa-chevron-left"></i></button><span>Intimacy Center</span><span></span></div>
+      <div class="bg-white/10 rounded-2xl p-4 text-center"><p class="font-bold">Lv.7 · 651/700 (93%)</p><p class="text-xs text-pink-200 mt-1">Next: Lv.8</p></div>
+    </div>
+
+    <div id="vip-table-sheet" class="sheet-backdrop" onclick="closeSheetBg(event,'vip-table-sheet')">
+      <div class="sheet-box text-xs space-y-2">
+        <p class="font-bold text-amber-300 text-center">VIP 1 - VIP 12 Recharge Chart</p>
+        <div id="vip-chart-list" class="space-y-1.5"></div>
+        <button onclick="openWhatsAppSupport()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-black font-bold flex items-center justify-center gap-2"><i class="fa-brands fa-whatsapp text-base"></i> WhatsApp Recharge (63875 37717)</button>
+      </div>
+    </div>
+
+    <div id="admin-panel-sheet" class="sheet-backdrop" onclick="closeSheetBg(event,'admin-panel-sheet')">
+      <div class="sheet-box text-xs space-y-3">
+        <div class="flex justify-between items-center"><p class="font-bold text-amber-300">Official Room Admin Manager</p><button onclick="closeSheet('admin-panel-sheet')" class="text-gray-300"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="flex gap-2">
+          <input id="admin-target-id" type="text" placeholder="User ID (e.g. 901234567)" class="flex-1 bg-white/10 rounded-xl px-3 py-2 outline-none" />
+          <select id="admin-frame-select" class="bg-white/10 rounded-xl px-2 py-2 outline-none text-white"><option value="none" class="bg-[#160e29]">No Tag</option><option value="volunteer-top1" class="bg-[#160e29]">Top 1 Frame</option><option value="volunteer-top2" class="bg-[#160e29]">Top 2 Frame</option><option value="volunteer-top3" class="bg-[#160e29]">Top 3 Frame</option></select>
+        </div>
+        <div class="flex gap-2"><button onclick="assignRoomAdmin()" class="flex-1 py-2 rounded-xl bg-emerald-500 text-black font-bold">Assign Admin (7d Tag)</button><button onclick="revokeRoomAdmin()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white font-bold">Remove Admin</button></div>
+        <div id="admin-list-box" class="space-y-1.5 pt-1"></div>
+      </div>
+    </div>
+
+    <div id="music-sheet" class="sheet-backdrop" onclick="closeSheetBg(event,'music-sheet')"><div class="sheet-box bg-white text-gray-900 text-center"><p class="font-bold text-sm mb-2">My Music</p><input type="text" placeholder="Search for songs" class="w-full bg-gray-100 rounded-full px-3 py-1.5 text-xs mb-4 outline-none" /><p class="text-xs text-gray-500 mb-3">No music available, please upload music to your phone first</p><label class="text-xs flex items-center justify-center gap-2"><input type="checkbox" checked /> Pause music while turning off the microphone</label></div></div>
+    <div id="avatar-sheet" class="sheet-backdrop" onclick="closeSheetBg(event,'avatar-sheet')"><div class="sheet-box"><p class="font-bold text-sm text-center mb-3">New User Avatars</p><div id="avatar-grid" class="grid grid-cols-3 gap-3"></div></div></div>
+    <div id="gift-sheet" class="sheet-backdrop" onclick="closeSheetBg(event,'gift-sheet')"><div class="sheet-box grid grid-cols-4 gap-2 text-center text-xs"><button onclick="sendGift('Santa Box',129)" class="bg-white/5 p-2 rounded-xl">Santa<br>129💎</button><button onclick="sendGift('Lion',799)" class="bg-white/5 p-2 rounded-xl">Lion<br>799💎</button><button onclick="sendGift('Soulmate',14999)" class="bg-white/5 p-2 rounded-xl">Soulmate<br>14999💎</button><button onclick="sendGift('Frame',1440)" class="bg-white/5 p-2 rounded-xl">Frame<br>1440💎</button></div></div>
+    <div id="mini-profile-sheet" class="sheet-backdrop" onclick="closeSheetBg(event,'mini-profile-sheet')"><div class="sheet-box bg-white text-gray-900 text-center"><p id="mp-name" class="font-bold">JACK</p><p id="mp-id" class="text-xs text-gray-500 mb-3">ID: 367487478</p><button onclick="closeSheet('mini-profile-sheet');openSheet('gift-sheet')" class="bg-purple-600 text-white px-5 py-2 rounded-full text-xs font-bold">Send Gifts</button></div></div>
+
+    <nav class="bottom-nav">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn active"><i class="fa-solid fa-gamepad"></i><span>Home</span></button>
+      <button onclick="switchTab('live')" id="nav-live" class="nav-btn"><i class="fa-solid fa-video"></i><span>Live</span></button>
+      <button onclick="switchTab('room')" id="nav-room" class="nav-btn"><i class="fa-solid fa-house-signal"></i><span>Room</span></button>
+      <button onclick="switchTab('messages')" id="nav-messages" class="nav-btn"><i class="fa-solid fa-comment-dots"></i><span>Chat</span></button>
+      <button onclick="switchTab('mine')" id="nav-mine" class="nav-btn"><i class="fa-solid fa-user"></i><span>Mine</span></button>
+    </nav>
+  </div>
+    <script>
+    const WHATSAPP_NUMBER = '916387537717', INSTAGRAM_URL = 'https://www.instagram.com/mr_badal_10_302/', OWNER_ID = '573922091', currentUserId = '573922091', ADMIN_STORAGE_KEY = 'jalsa_room_admins_v1', SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    let diamonds = 10, activeAvatar = 11, customPhotoUrl = null, streamRef = null, isFlipped = false, currentVip = 'VIP 12', vipPoints = 400000, isOfficial = true;
+    const vipLevels = [
+      { level: 'VIP 1', price: 'INR 1,920', diamondsText: '10.5K', points: 200, addDiamonds: 10500 }, { level: 'VIP 2', price: 'INR 4,800', diamondsText: '26.05K', points: 500, addDiamonds: 26050 },
+      { level: 'VIP 3', price: 'INR 14,400', diamondsText: '76.05K', points: 1500, addDiamonds: 76050 }, { level: 'VIP 4', price: 'INR 28,800', diamondsText: '159.07K', points: 3000, addDiamonds: 159070 },
+      { level: 'VIP 5', price: 'INR 48,000', diamondsText: '262.5K', points: 5000, addDiamonds: 262500 }, { level: 'VIP 6', price: 'INR 76,800', diamondsText: '420K', points: 8000, addDiamonds: 420000 },
+      { level: 'VIP 7', price: 'INR 1,44,000', diamondsText: '788.5K', points: 15000, addDiamonds: 788500 }, { level: 'VIP 8', price: 'INR 3,84,000', diamondsText: '2,100K', points: 40000, addDiamonds: 2100000 },
+      { level: 'VIP 9', price: 'INR 5,75,000', diamondsText: '3,150K', points: 60000, addDiamonds: 3150000 }, { level: 'VIP 10', price: 'INR 7,66,000', diamondsText: '4,200K', points: 80000, addDiamonds: 4200000 },
+      { level: 'VIP 11', price: 'INR 19,20,000', diamondsText: '66.00K', points: 120000, addDiamonds: 66000 }, { level: 'VIP 12', price: 'INR 38,40,000', diamondsText: '19,200,000,000K', points: 400000, addDiamonds: 19200000000 }
+    ];
+    const seats = [
+      { id: 1, name: 'Official', userId: '573922091', locked: false, isSelf: true }, { id: 2, name: 'Seat 2', userId: null, locked: false, img: null }, { id: 3, name: 'Seat 3', userId: null, locked: false, img: null },
+      { id: 4, name: 'Locked', userId: null, locked: true, img: null }, { id: 5, name: 'Seat 5', userId: null, locked: false, img: null }, { id: 6, name: 'Locked', userId: null, locked: true, img: null },
+      { id: 7, name: 'Locked', userId: null, locked: true, img: null }, { id: 8, name: 'Locked', userId: null, locked: true, img: null }, { id: 9, name: 'Locked', userId: null, locked: true, img: null },
+      { id: 10, name: 'Seat 10', userId: null, locked: false, img: null }
+    ];
+    function openInstagram(e){ if(e) e.preventDefault(); toast('Opening Instagram'); window.location.href = INSTAGRAM_URL; }
+    function isRoomOwner(){ return currentUserId === OWNER_ID; }
+    function getRoomAdmins(){ try { return JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY) || '{}'); } catch { return {}; } }
+    function saveRoomAdmins(d){ localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(d)); }
+    function applyOwnerVisibility(){ const b = document.getElementById('owner-admin-btn'); if(b) b.classList.toggle('hidden', !isRoomOwner()); }
+    function assignRoomAdmin(){
+      if(!isRoomOwner()) return toast('Only owner can assign admin');
+      const id = document.getElementById('admin-target-id').value.trim(), frame = document.getElementById('admin-frame-select').value;
+      if(!id) return toast('Enter User ID');
+      const a = getRoomAdmins(); a[id] = { role:'admin', frame, assignedAt:Date.now(), tagEligibleAt:Date.now()+SEVEN_DAYS_MS };
+      saveRoomAdmins(a); renderAdminList(); renderSeats(); toast(`ID ${id} assigned (tag after 7 days)`);
+    }
+    function revokeRoomAdmin(targetId){
+      if(!isRoomOwner()) return toast('Only owner can remove admin');
+      const id = (targetId || document.getElementById('admin-target-id').value).trim();
+      if(!id) return toast('Enter User ID');
+      const a = getRoomAdmins(); delete a[id]; saveRoomAdmins(a); renderAdminList(); renderSeats(); toast(`Removed admin ID ${id}`);
+    }
+    function renderAdminList(){
+      const box = document.getElementById('admin-list-box'); if(!box) return;
+      const entries = Object.entries(getRoomAdmins());
+      if(!entries.length){ box.innerHTML = '<p class="text-gray-400 text-center py-2">No active room admins.</p>'; return; }
+      box.innerHTML = entries.map(([id,info]) => `<div class="flex items-center justify-between bg-white/5 px-3 py-2 rounded-xl border border-white/10"><div><p class="font-bold text-white">ID: ${id} <span class="text-amber-300">(${info.frame})</span></p><p class="text-[10px] text-gray-400">${Date.now()>=info.tagEligibleAt?'Tag Unlocked':'7d Pending'}</p></div><button onclick="revokeRoomAdmin('${id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">Remove</button></div>`).join('');
+    }
+    function getUserPhoto(){ return customPhotoUrl || `https://i.pravatar.cc/150?img=${activeAvatar}`; }
+    function applyUserVisuals(){
+      const photo = getUserPhoto();
+      document.querySelectorAll('.my-avatar').forEach(img => { img.src = photo; img.classList.toggle('official-frame', isOfficial); });
+      document.querySelectorAll('.official-badge').forEach(el => el.classList.toggle('hidden', !isOfficial));
+      document.querySelectorAll('.vip-label').forEach(el => el.textContent = currentVip);
+      document.getElementById('vip-points-val').textContent = vipPoints.toLocaleString();
+      renderSeats();
+    }
+    function triggerVipPhotoUpload(){ if(currentVip==='non-VIP') return toast('VIP required'); document.getElementById('vip-photo-input').click(); }
+    function handleVipPhotoChange(e){ const f = e.target.files[0]; if(!f) return; if(customPhotoUrl) URL.revokeObjectURL(customPhotoUrl); customPhotoUrl = URL.createObjectURL(f); applyUserVisuals(); toast('VIP photo updated'); }
+    function renderVipChart(){ document.getElementById('vip-chart-list').innerHTML = vipLevels.map(v => `<div onclick="rechargeVip('${v.level}','${v.price}',${v.addDiamonds},${v.points})" class="cursor-pointer flex justify-between items-center bg-white/5 hover:bg-amber-500/20 p-2 rounded border border-amber-500/20"><span class="font-bold text-amber-300">${v.level} · ${v.price}</span><span class="text-right text-cyan-200">${v.diamondsText} 💎 · P:${v.points}</span></div>`).join(''); }
+    function openWhatsAppUrl(t){ window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(t)}`; }
+    function rechargeVip(l,p,a,pts){ closeSheet('vip-table-sheet'); openWhatsAppUrl(`Hello, I want to recharge ${l} (${p}) in Jalsa Live (+${a.toLocaleString()} Diamonds, P:${pts}).`); toast(`Opening WhatsApp for ${l}`); }
+    function openWhatsAppSupport(){ closeSheet('vip-table-sheet'); openWhatsAppUrl('Hello, I need help with Jalsa Live VIP recharge.'); toast('Opening WhatsApp support'); }
+    function renderSeats(){
+      const admins = getRoomAdmins();
+      document.getElementById('seats-grid').innerHTML = seats.map(s => {
+        const src = s.isSelf ? getUserPhoto() : (s.img ? `https://i.pravatar.cc/100?img=${s.img}` : null);
+        const info = s.userId ? admins[s.userId] : null;
+        let frameClass = s.locked ? 'border-white/20 bg-white/5' : 'border-pink-400 bg-white/10';
+        if(s.isSelf && isOfficial) frameClass = 'official-frame';
+        else if(info && Date.now()>=info.tagEligibleAt && info.frame!=='none') frameClass = `frame-${info.frame}`;
+        return `<div onclick="toggleSeat(${s.id})" class="cursor-pointer text-center"><div class="w-12 h-12 mx-auto rounded-full border-2 ${frameClass} flex items-center justify-center overflow-hidden">${src?`<img src="${src}" class="w-full h-full object-cover" />`:`<i class="fa-solid ${s.locked?'fa-lock text-gray-400 text-xs':'fa-microphone text-gray-200 text-sm'}"></i>`}</div><p class="text-[9px] truncate mt-1">${s.id}. ${info?'Admin':s.name}</p></div>`;
+      }).join('');
+    }
+    function toggleSeat(id){
+      const s = seats.find(x => x.id === id); if(!s) return;
+      if(s.isSelf) return openMiniProfile('User · Official', '573922091');
+      if(s.locked){ s.locked = false; s.name = `Seat ${id}`; toast(`Seat ${id} unlocked`); }
+      else if(s.img) openMiniProfile(s.name, s.userId || `2058150${id}`);
+      else { s.img = activeAvatar; s.userId = `2058150${id}`; s.name = 'Guest'; toast(`Joined seat ${id}`); }
+      renderSeats();
+    }
+    function renderAvatars(){
+      const ids = [11,12,13,14,15,16,17,18,19,20,21,22];
+      document.getElementById('avatar-grid').innerHTML = ids.map(id => `<div onclick="setAvatar(${id})" class="cursor-pointer text-center"><img src="https://i.pravatar.cc/150?img=${id}" class="w-16 h-16 mx-auto rounded-full object-cover border-2 ${!customPhotoUrl&&id===activeAvatar?'border-pink-400':'border-white/20'}" /><span class="text-[10px]">${!customPhotoUrl&&id===activeAvatar?'Using':'Select'}</span></div>`).join('');
+    }
+    function setAvatar(id){ if(customPhotoUrl){ URL.revokeObjectURL(customPhotoUrl); customPhotoUrl = null; } activeAvatar = id; applyUserVisuals(); renderAvatars(); toast('Avatar updated'); }
+    function updateDiamonds(){ document.querySelectorAll('.diamond-count').forEach(e => e.textContent = diamonds.toLocaleString()); }
+    function sendGift(n,c){ if(diamonds<c) return toast('Low diamonds'); diamonds -= c; updateDiamonds(); closeSheet('gift-sheet'); toast(`Sent ${n}`); }
+    function toggleMic(b){ const i = b.querySelector('i'); i.classList.toggle('fa-microphone'); i.classList.toggle('fa-microphone-slash'); toast('Mic toggled'); }
+    function toggleBeauty(){ document.getElementById('preview-cam-img').classList.toggle('beauty-filter'); document.getElementById('real-camera').classList.toggle('beauty-filter'); toast('Beauty toggled'); }
+    function flipCamera(){ isFlipped = !isFlipped; const t = isFlipped?'scaleX(-1)':'scaleX(1)'; document.getElementById('preview-cam-img').style.transform = t; document.getElementById('real-camera').style.transform = t; }
+    async function enableRealCamera(){ if(streamRef) return stopCam(); try { streamRef = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}); const v = document.getElementById('real-camera'); v.srcObject = streamRef; v.classList.remove('hidden'); document.getElementById('preview-cam-img').classList.add('hidden'); } catch { toast('Camera unavailable'); } }
+    function stopCam(){ if(streamRef){ streamRef.getTracks().forEach(t => t.stop()); streamRef = null; } document.getElementById('real-camera').classList.add('hidden'); document.getElementById('preview-cam-img').classList.remove('hidden'); }
+    function startLive(){ document.getElementById('stream-title-text').textContent = document.getElementById('live-title-input').value.trim() || 'Jalsa Live Stream'; closeOverlay('go-live-screen'); openOverlay('live-stream-screen'); toast('Live stream started'); }
+    function stopLiveStream(){ stopCam(); closeOverlay('live-stream-screen'); toast('Live stream stopped'); }
+    function sendStreamMsg(){ const inp = document.getElementById('stream-msg-input'); const txt = inp.value.trim(); if(!txt) return; const box = document.getElementById('stream-chat'); box.innerHTML += `<p><span class="text-amber-300 font-bold">Official:</span> ${txt}</p>`; inp.value = ''; box.scrollTop = box.scrollHeight; }
+    function closeGoLive(){ stopCam(); closeOverlay('go-live-screen'); }
+    function switchTab(t){ ['home','live','room','messages','mine'].forEach(x => { document.getElementById('screen-'+x).classList.toggle('hidden', x!==t); document.getElementById('nav-'+x).classList.toggle('active', x===t); }); }
+    function openOverlay(id){ document.getElementById(id).classList.add('show'); }
+    function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
+    function openSheet(id){ document.getElementById(id).classList.add('show'); }
+    function closeSheet(id){ document.getElementById(id).classList.remove('show'); }
+    function closeSheetBg(e,id){ if(e.target.id===id) closeSheet(id); }
+    function openMiniProfile(n,id){ document.getElementById('mp-name').textContent = n; document.getElementById('mp-id').textContent = 'ID: '+id; openSheet('mini-profile-sheet'); }
+    let tTimer; function toast(m){ const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(tTimer); tTimer = setTimeout(() => el.classList.remove('show'), 2000); }
+    renderVipChart(); updateDiamonds(); applyUserVisuals(); renderAvatars(); applyOwnerVisibility(); renderAdminList();
+  </script>
+</body>
+</html>
 
