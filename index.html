@@ -1,1 +1,65 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jalsa Life</title><style>
+:root{--bg:#120922;--card:#22123d;--acc:#9b3cff;--str:#ff2d78;--gold:#f6bd41;--red:#ef4444;--grn:#22c55e}
+*{box-sizing:border-box;font-family:system-ui,sans-serif}body{margin:0;background:var(--bg);color:#fff}
+.wrap{min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between}.box{padding:10px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.card{background:var(--card);border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:7px}
+.wa{background:#16a34a;color:#fff;padding:4px 9px;border-radius:99px;text-decoration:none;font-size:12px;font-weight:700}
+.off{background:linear-gradient(120deg,#b87a14,#ffe07d,#f5b727);color:#241300;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:900;box-shadow:0 0 12px #f6bd41}
+.vip{background:linear-gradient(90deg,#ec4899,#db2777);color:#fff;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;box-shadow:0 0 10px #f472b6}
+.adm,.age18,.ldr{display:none;color:#fff;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:800;border:none;cursor:pointer}
+.adm{background:#dc2626}.age18{background:linear-gradient(90deg,#991b1b,#f97316)}.ldr{background:linear-gradient(90deg,#4c1d95,#c084fc)}
+.on-tag{display:inline-flex;align-items:center}.rooms,.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rb,.btn{border:none;border-radius:10px;padding:8px;color:#fff;font-weight:700;cursor:pointer}.rb{background:#170c2b;border:1px solid #4c2d82;font-size:11px}
+.rb.on{border-color:var(--gold);background:#2d1852}.live{background:#7e22ce}.stm{background:var(--str)}.on-btn{outline:2px solid #fff}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.seat{background:#180d2d;border-radius:10px;padding:7px 3px;text-align:center;font-size:10px;cursor:pointer;border:2px solid transparent}
+.seat.sel{border-color:#60a5fa}.av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.av{position:relative;border:none;background:none;padding:0;cursor:pointer;display:flex;justify-content:center}
+.av img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #4c2d82}.av.on img{border-color:#f472b6}
+.utag{position:absolute;bottom:-3px;background:#ec4899;color:#fff;font-size:9px;padding:1px 6px;border-radius:99px}
+input,select{background:#130a24;color:#fff;border:1px solid #492a7d;border-radius:9px;padding:7px;flex:1}
+.chat{background:#10081f;border-radius:10px;padding:8px;height:76px;overflow:auto;font-size:12px}
+.foot{background:#150a28}.pk{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-size:12px}.line{display:flex;height:3px}.r{background:var(--red);width:50%}.g{background:var(--grn);flex:1}
+</style></head><body><div class="wrap"><div class="box">
+<div class="row" style="justify-content:space-between"><div class="row"><b>Jalsa Life</b><a class="wa" href="https://wa.me/919026318939?text=Namaste" target="_blank" rel="noopener noreferrer">WhatsApp</a><span class="off">OFFICIAL</span><span class="vip">VIP 12</span><span class="adm" id="admBadge">Admin</span><button type="button" class="age18" id="age18Btn">18 years</button><button type="button" class="ldr" id="leaderBtn">Leader</button></div><span id="ws">Offline</span></div>
+<div class="card"><div class="row" style="justify-content:space-between;font-size:12px"><b id="rLbl">OFFICIAL · 30001</b><span id="me"></span></div><div class="rooms"><button class="rb on" data-id="30001" data-n="Jalzala Life Official Room">30001 Official</button><button class="rb" data-id="30002" data-n="Jalzala Life PK Room">30002 PK</button><button class="rb" data-id="30003" data-n="Jalzala Life New Welcome Room">30003 Welcome</button></div><div class="row" id="admBox" style="display:none"><input id="admIn" placeholder="Admin ID"><button type="button" class="btn stm" id="admSend">Send</button><input id="volIn" placeholder="Volunteer ID"><button type="button" class="btn live" id="volSend">Send</button><button type="button" class="btn" style="background:#f59e0b;color:#111" id="diaSend">💎 19,200,000,000K</button><div id="admList" class="row"></div></div></div>
+<div class="row"><input id="nameIn" placeholder="Apna naam likhein"><button type="button" class="btn live" id="saveName">Save Name</button><input type="file" id="photoIn" accept="image/*" style="display:none"><button type="button" class="btn stm" id="upPhoto">Upload Photo</button></div>
+<div class="card"><div class="av-grid" id="avGrid"></div></div>
+<div class="acts"><button class="btn" style="background:#22123d" id="kamra">Mera kamra</button><button class="btn live" id="liveB">Live</button><button class="btn stm" id="stmB">Live stream</button></div>
+<div class="card"><div class="seats" id="seats"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between;font-size:12px"><div class="row"><button class="rb" data-tab="gift">Gift</button><button class="rb" data-tab="vip">VIP 1–12</button></div><span>💎 <b id="dia">19,200,000,000K</b></span></div><div id="dBody"></div><div class="row"><select id="qty"><option>1</option><option>5</option><option>10</option></select><button class="btn" style="background:#f59e0b;color:#111" id="recB">Recharge</button><button class="btn live" id="sndG">Send</button></div></div>
+<div class="chat" id="chat"></div><div class="row"><input id="msg" placeholder="Message..."><button class="btn live" id="sndM">Send</button></div>
+</div><div class="foot"><div class="pk"><span>PK <b id="pkL">0</b></span><button class="btn stm" style="padding:4px 10px" id="pkT">Start PK</button><span><b id="pkR">0</b></span></div><div class="line"><div class="r" id="rLine"></div><div class="g"></div></div></div></div>
+  <script>
+const CFG={tok:"https://jalsa-token-server.onrender.com",ws:"wss://jalsa-ws-server.onrender.com"};
+const VIPS=[["VIP 1","₹1,920","10.5K"],["VIP 2","₹4,800","26.05K"],["VIP 3","₹14,400","76.05K"],["VIP 4","₹28,800","159.07K"],["VIP 5","₹48,000","262.5K"],["VIP 6","₹76,800","420K"],["VIP 7","₹1,44,000","788.5K"],["VIP 8","₹3,84,000","2,100K"],["VIP 9","₹5,75,000","3,150K"],["VIP 10","₹7,66,000","4,200K"],["VIP 11","₹19,20,000","66.00K"],["VIP 12","₹38,40,000","19,200,000,000K"]];
+const AVS=Array.from({length:12},(_,i)=>`assets/avatars/av_${i+1}.png`);
+const S={uid:"u_"+Math.floor(1e5+Math.random()*9e5),own:null,name:"Guest",photo:AVS[0],rid:"30001",rn:"Jalzala Life Official Room",off:1,tab:"gift",vi:11,dia:"19,200,000,000K",sel:1,live:0,stm:0,pkA:0,pkL:0,pkR:0,ws:null,adm:{"30001":[],"30002":[],"30003":[]},vol:{"30001":[],"30002":[],"30003":[]},names:{},pics:{},seats:Array.from({length:10},(_,i)=>({i:i+1,u:null}))};
+S.own=S.uid;me.textContent=S.uid;
+const send=(t,p={})=>S.ws?.readyState===1&&S.ws.send(JSON.stringify({type:t,payload:{roomId:S.rid,isOfficial:!!S.off,...p}}));
+const log=m=>{chat.innerHTML+=`<div>${m}</div>`;chat.scrollTop=chat.scrollHeight};
+const drawAdm=()=>{const o=S.off&&S.uid===S.own;[admBadge,age18Btn,leaderBtn].forEach(el=>el.classList.toggle("on-tag",o));admBox.style.display=o?"flex":"none";admList.innerHTML=[...(S.adm[S.rid]||[]).map(x=>`<span class="adm on-tag">${x}</span>`),...(S.vol[S.rid]||[]).map(x=>`<span class="ldr on-tag">Vol:${x}</span>`)].join("")};
+const drawAv=()=>{const list=[...new Set([S.photo,...AVS])];avGrid.innerHTML=list.map(src=>`<button type="button" class="av ${src===S.photo?"on":""}" onclick="setPhoto('${src}')"><img src="${src}">${src===S.photo?'<span class="utag">Using</span>':""}</button>`).join("")};
+window.setPhoto=src=>{S.photo=src;S.pics[S.sel]=src;drawAv();drawSeats();send("profile:photo",{userId:S.uid,seatIndex:S.sel,photo:src})};
+const drawSeats=()=>{seats.innerHTML=S.seats.map(x=>{const p=S.pics[x.i]||(x.u===S.uid?S.photo:"");const n=S.names[x.i]||(x.u===S.uid?S.name:x.u)||"Mic";return`<div class="seat ${S.sel===x.i?"sel":""}" onclick="S.sel=${x.i};x.u=S.uid;send('seat:take',{seatIndex:x.i,userId:S.uid});drawSeats()">${p?`<img src="${p}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 2px">`:""}Seat ${x.i}<br>${n}</div>`}).join("")};
+const drawBody=()=>{dia.textContent=S.dia;dBody.innerHTML=S.tab==="vip"?VIPS.map((v,i)=>`<div class="row" style="font-size:11px;cursor:pointer;${i===S.vi?"color:#f472b6;font-weight:700":""}" onclick="S.vi=${i};S.dia=VIPS[${i}][2];drawBody()"><span>${v[0]}</span><span>${v[1]}</span><span>💎 ${v[2]}</span></div>`).join(""):`<div class="row"><span class="rb on">Box S · 💎19</span><span class="rb">Lion · 💎199</span><span class="rb">Crown · 💎499</span></div>`};
+async function conn(){rLbl.textContent=`${S.off?"OFFICIAL":"ROOM"} · ${S.rid} ${S.rn}`;drawAdm();try{ws.textContent="...";const r=await fetch(CFG.tok+"/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userId:S.uid,roomId:S.rid,isOfficial:!!S.off})});const d=await r.json().catch(()=>({}));S.ws?.close();S.ws=new WebSocket(`${CFG.ws}?roomId=${S.rid}&token=${d.token||""}`);S.ws.onopen=()=>{ws.textContent="Live";send("room:join",{userId:S.uid})};S.ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==="chat:message")log(`${m.payload.userId}: ${m.payload.text}`);if(m.type==="profile:name"){S.names[m.payload.seatIndex||1]=m.payload.name;drawSeats()}if(m.type==="profile:photo"){S.pics[m.payload.seatIndex||1]=m.payload.photo;drawSeats()}if(m.type==="pk:score"){S.pkL=m.payload.left||0;S.pkR=m.payload.right||0;pkL.textContent=S.pkL;pkR.textContent=S.pkR;const t=S.pkL+S.pkR;rLine.style.width=(t?Math.round(S.pkL/t*100):50)+"%"}};S.ws.onclose=()=>ws.textContent="Offline"}catch{ws.textContent="Offline"}}
+document.querySelectorAll(".rb[data-id]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".rb[data-id]").forEach(x=>x.classList.remove("on"));b.classList.add("on");S.rid=b.dataset.id;S.rn=b.dataset.n;S.off=1;conn()});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;drawBody()});
+saveName.onclick=()=>{const n=nameIn.value.trim();if(!n)return;S.name=n;S.names[S.sel]=n;drawSeats();send("profile:name",{userId:S.uid,name:n,seatIndex:S.sel});log("Name: "+n)};
+upPhoto.onclick=()=>photoIn.click();
+photoIn.onchange=e=>{const f=e.target.files?.[0];if(!f||f.size>1048576)return;const r=new FileReader();r.onload=()=>setPhoto(String(r.result||""));r.readAsDataURL(f)};
+admSend.onclick=()=>{const id=admIn.value.trim();if(!id||!(S.off&&S.uid===S.own))return;(S.adm[S.rid]=S.adm[S.rid]||[]).push(id);admIn.value="";drawAdm();send("room:set_admin",{targetUserId:id})};
+volSend.onclick=()=>{const id=volIn.value.trim();if(!id||!(S.off&&S.uid===S.own))return;(S.vol[S.rid]=S.vol[S.rid]||[]).push(id);volIn.value="";drawAdm();send("room:set_volunteer",{targetUserId:id})};
+diaSend.onclick=()=>{if(!(S.off&&S.uid===S.own))return;const t=admIn.value.trim()||volIn.value.trim()||S.seats[S.sel-1]?.u||S.uid;send("room:diamond_send",{targetUserId:t,amountDisplay:"19,200,000,000K"});log("Diamonds sent -> "+t)};
+age18Btn.onclick=()=>{if(S.off&&S.uid===S.own){if(S.pkA){S.pkL+=50;pkL.textContent=S.pkL}send("room:unity_attack",{seatIndex:S.sel,power:50});log("Unity Attack!")}};
+leaderBtn.onclick=()=>{if(S.off&&S.uid===S.own){send("room:leader_action",{seatIndex:S.sel});log("Leader active")}};
+kamra.onclick=()=>{S.rid="m_"+S.uid;S.rn="Mera Kamra";S.off=0;conn()};
+liveB.onclick=e=>{S.live=!S.live;e.target.classList.toggle("on-btn",S.live);send("live:status",{active:S.live})};
+stmB.onclick=e=>{S.stm=!S.stm;e.target.classList.toggle("on-btn",S.stm);send("stream:toggle",{active:S.stm})};
+recB.onclick=()=>{S.dia=VIPS[S.vi][2];drawBody();send("vip:recharge_request",{vipLevel:VIPS[S.vi][0]});log("VIP order: "+VIPS[S.vi][0])};
+sndG.onclick=()=>{const q=+qty.value||1;if(S.pkA){S.pkL+=q*10;pkL.textContent=S.pkL}send("gift:send",{qty:q});log("Gift x"+q)};
+pkT.onclick=e=>{S.pkA=!S.pkA;e.target.textContent=S.pkA?"PK On":"Start PK";send("pk:toggle",{active:S.pkA})};
+sndM.onclick=()=>{const t=msg.value.trim();if(!t)return;log("You: "+t);send("chat:message",{userId:S.uid,text:t});msg.value=""};
+drawAv();drawSeats();drawBody();conn();
+</script></body></html>
 
