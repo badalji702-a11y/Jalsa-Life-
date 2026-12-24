@@ -1,1 +1,182 @@
+<style>
+.vip-seat-ring{position:relative}
+.vip-frame-1,.vip-frame-2,.vip-frame-3,.vip-frame-4,.vip-frame-5,.vip-frame-6{box-shadow:0 0 0 2px #facc15,0 0 12px rgba(250,204,21,.55)}
+.vip-frame-7,.vip-frame-8,.vip-frame-9,.vip-frame-10,.vip-frame-11{box-shadow:0 0 0 2px #fb923c,0 0 16px rgba(251,146,60,.75)}
+.vip-frame-12{background:conic-gradient(#fef08a,#f59e0b,#fffbeb,#9333ea,#fef08a);box-shadow:0 0 0 2px #fef08a inset,0 0 22px rgba(245,158,11,.9)}
+.vip-gold-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:800;color:#2b1600;background:linear-gradient(120deg,#fef08a,#f59e0b 35%,#fffbeb 50%,#d97706 75%,#fde047);background-size:220% 100%;animation:goldShine 2.2s linear infinite}
+.couple-badge{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#3b1338;color:#ffd6f5;border:1px solid #f472b6}
+@keyframes goldShine{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+</style>
+<button id="ownerDiaTag" class="pill" style="display:none;border-color:#fbbf24;color:#fbbf24;font-weight:700" onclick="toggleOwnerDiaModal()">💎 Diamond</button>
+<span id="mineVipTag" class="vip-gold-tag" style="display:none">👑 VIP</span>
+
+<div class="row" style="margin-top:8px">
+  <select id="myGender" onchange="saveMyGender()" style="flex:1;margin:0">
+    <option value="male">Boy (Male)</option>
+    <option value="female">Girl (Female)</option>
+  </select>
+  <button class="gold" onclick="sendSplitGift()">Send Gift (50%)</button>
+</div>
+<div class="card" id="intimacyBox" style="margin-top:8px">
+  <div class="row between">
+    <b>Couple Intimacy</b>
+    <span id="intimacyBadge" class="couple-badge" style="display:none"></span>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <input id="partnerIdInput" placeholder="Partner ID" style="flex:1;margin:0">
+    <input id="intimacyLvInput" type="number" min="0" max="30" placeholder="Level (5+ Ring, 10+ Heart)" style="width:155px;margin:0">
+    <button class="gold" onclick="saveIntimacy()">Save</button>
+  </div>
+</div>
+
+<div class="card" id="customRechargeBox" style="margin-top:8px">
+  <b>Small Diamond Recharge</b>
+  <div class="row" style="margin-top:8px">
+    <input id="recAmt" type="number" min="10" placeholder="Amount ₹" style="flex:1;margin:0">
+    <button class="gold" onclick="openCustomRecharge()">Recharge WA</button>
+  </div>
+  <div id="quickSmallRec" class="g4" style="margin-top:8px"></div>
+</div>
+<script>
+const JALSA_OWNER_ID = typeof OWNER_ID !== "undefined" ? String(OWNER_ID) : "573922091";
+const JALSA_WA = typeof WA !== "undefined" ? String(WA) : "919026318939";
+const INT_KEY = "jalsaIntimacy";
+const GEN_KEY = "jalsaGenders";
+
+const isJalsaOwner = () =>
+  String((typeof getP === "function" && getP().id) || JALSA_OWNER_ID) === JALSA_OWNER_ID;
+
+const loadInt = () => JSON.parse(localStorage.getItem(INT_KEY) || "{}");
+const loadGen = () => JSON.parse(localStorage.getItem(GEN_KEY) || "{}");
+
+const getVipLv = id =>
+  String(id || "").trim() === JALSA_OWNER_ID
+    ? 12
+    : Number(
+        (typeof getVipLevelForId === "function"
+          ? getVipLevelForId(id)
+          : typeof getPaidVip === "function"
+            ? getPaidVip()[id]
+            : 0) || 0
+      );
+
+const paintSeat = (el, lv) => {
+  if (!el) return;
+  for (let i = 1; i <= 12; i++) el.classList.remove(`vip-frame-${i}`);
+  if (lv > 0) el.classList.add(`vip-frame-${Math.min(12, Math.max(1, lv))}`);
+};
+
+window.toggleOwnerDiaModal = f => {
+  if (!isJalsaOwner()) return;
+  const m = document.getElementById("ownerDiaModal");
+  if (m) m.classList.toggle("on", typeof f === "boolean" ? f : !m.classList.contains("on"));
+};
+
+window.quickSendDiamonds = () => {
+  if (!isJalsaOwner()) return toast?.("Sirf Owner bhej sakta hai");
+  const id = String(document.getElementById("quickDiaId")?.value || "").trim();
+  const amt = Number(document.getElementById("quickDiaAmt")?.value || 0);
+  if (!id || !Number.isFinite(amt) || amt <= 0) return toast?.("Sahi ID aur diamonds dalein");
+  const d = typeof getDia === "function" ? getDia() : JSON.parse(localStorage.getItem("jalsaDiamonds") || "{}");
+  d[id] = (Number(d[id]) || 0) + amt;
+  (typeof saveDia === "function" ? saveDia : v => localStorage.setItem("jalsaDiamonds", JSON.stringify(v)))(d);
+  if (id === String((typeof getP === "function" && getP().id) || JALSA_OWNER_ID)) syncVipDiamonds?.();
+  document.getElementById("quickDiaAmt").value = "";
+  toggleOwnerDiaModal(false);
+  toast?.(`ID ${id} ko ${amt.toLocaleString("en-IN")} 💎 sent`);
+};
+
+function syncSeatsAndTags(curId = String((typeof getP === "function" && getP().id) || JALSA_OWNER_ID)) {
+  const tag = document.getElementById("ownerDiaTag");
+  if (tag) tag.style.display = isJalsaOwner() ? "inline-flex" : "none";
+  const lv = getVipLv(curId);
+  const mineTag = document.getElementById("mineVipTag");
+  if (mineTag) {
+    mineTag.style.display = lv > 0 ? "inline-flex" : "none";
+    mineTag.textContent = lv > 0 ? `👑 VIP ${lv}` : "";
+  }
+  paintSeat(document.querySelector("#p-mine .pfp-wrap") || document.querySelector(".pfp-wrap"), lv);
+  document.querySelectorAll("[data-seat-id]").forEach(s => paintSeat(s, getVipLv(s.getAttribute("data-seat-id"))));
+  const pair = loadInt()[curId] || { partnerId: "", level: 0 };
+  const b = document.getElementById("intimacyBadge");
+  if (b) {
+    const show = pair.partnerId && Number(pair.level) >= 5;
+    b.style.display = show ? "inline-flex" : "none";
+    b.textContent = show ? `${Number(pair.level) >= 10 ? "💍❤️" : "💍"} Lv.${pair.level} • ID ${pair.partnerId}` : "";
+  }
+}
+
+window.saveIntimacy = () => {
+  const curId = String((typeof getP === "function" && getP().id) || JALSA_OWNER_ID);
+  const partnerId = String(document.getElementById("partnerIdInput")?.value || "").trim();
+  const level = Math.max(0, Number(document.getElementById("intimacyLvInput")?.value || 0));
+  if (!partnerId) return toast?.("Partner ID dalein");
+  const m = loadInt();
+  m[curId] = { partnerId, level };
+  if (level >= 5) m[partnerId] = { partnerId: curId, level };
+  localStorage.setItem(INT_KEY, JSON.stringify(m));
+  syncSeatsAndTags(curId);
+  toast?.("Intimacy saved");
+};
+
+window.saveMyGender = () => {
+  const curId = String((typeof getP === "function" && getP().id) || JALSA_OWNER_ID);
+  const g = loadGen();
+  g[curId] = document.getElementById("myGender")?.value || "male";
+  localStorage.setItem(GEN_KEY, JSON.stringify(g));
+  toast?.("Gender saved");
+};
+
+window.openCustomRecharge = preset => {
+  const rs = Number(preset ?? document.getElementById("recAmt")?.value ?? 0);
+  if (!Number.isFinite(rs) || rs <= 0) return toast?.("Pehle amount ₹ dalein");
+  const uid = String(document.getElementById("vuid")?.value || document.getElementById("uid")?.value || "").trim();
+  const url = `https://wa.me/${JALSA_WA}?text=${encodeURIComponent(`Recharge: ₹${rs} (~${rs * 2} 💎) | ID: ${uid || "Not set"}`)}`;
+  window.open(url, "_blank", "noopener,noreferrer") || (location.href = url);
+};
+
+window.sendSplitGift = (toIdArg, amtArg) => {
+  const curId = String((typeof getP === "function" && getP().id) || JALSA_OWNER_ID);
+  const toId = String(toIdArg ?? prompt("Receiver ID:") ?? "").trim();
+  const amt = Number(amtArg ?? prompt("Diamonds:") ?? 0);
+  if (!toId || !Number.isFinite(amt) || amt <= 0) return toast?.("Sahi ID aur amount dalein");
+  const g = loadGen();
+  const myG = g[curId] || "male";
+  const theirG = g[toId] || (myG === "male" ? "female" : "male");
+  if (myG === theirG) return toast?.("Gifting sirf Boy ↔ Girl ke beech hogi!");
+  const d = typeof getDia === "function" ? getDia() : JSON.parse(localStorage.getItem("jalsaDiamonds") || "{}");
+  if ((Number(d[curId]) || 0) < amt) return toast?.("Itne diamonds nahi hain!");
+  const share = Math.floor(amt * 0.5);
+  d[curId] = Number(d[curId]) - amt;
+  d[toId] = (Number(d[toId]) || 0) + share;
+  (typeof saveDia === "function" ? saveDia : v => localStorage.setItem("jalsaDiamonds", JSON.stringify(v)))(d);
+  syncVipDiamonds?.();
+  toast?.(`${amt.toLocaleString("en-IN")} 💎 → ID ${toId} ko ${share.toLocaleString("en-IN")} 💎 (50%)`);
+};
+
+(() => {
+  ["vipl", "diaPacks", "offerTimer"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.innerHTML = "";
+      el.style.display = "none";
+    }
+  });
+  const q = document.getElementById("quickSmallRec");
+  if (q) {
+    q.innerHTML = "";
+    [20, 50, 100, 200].forEach(rs => {
+      const b = document.createElement("button");
+      b.className = "pill";
+      b.textContent = `₹${rs} • ${rs * 2} 💎`;
+      b.onclick = () => openCustomRecharge(rs);
+      q.append(b);
+    });
+  }
+  const curId = String((typeof getP === "function" && getP().id) || JALSA_OWNER_ID);
+  const sel = document.getElementById("myGender");
+  if (sel) sel.value = loadGen()[curId] || "male";
+  syncSeatsAndTags(curId);
+})();
+    </script>
 
