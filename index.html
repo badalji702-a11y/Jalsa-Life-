@@ -1,1 +1,1229 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jalsa Life LIVE - Official Room</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0b0e17;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 78px;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      padding: 12px 12px 24px;
+      background: radial-gradient(circle at top right, #23153c 0%, #0b0e17 48%);
+    }
 
+    /* Official Frame (Electric Cyan) */
+    .app-shell.official-frame {
+      position: relative;
+      border: 2.5px solid #22d3ee;
+      border-radius: 22px;
+      box-shadow:
+        0 0 0 2px rgba(6, 182, 212, 0.25),
+        0 0 26px rgba(34, 211, 238, 0.45),
+        inset 0 0 18px rgba(6, 182, 212, 0.16);
+    }
+    .official-frame-ribbon {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #ecfeff;
+      background: linear-gradient(90deg, #0284c7, #06b6d4, #22d3ee);
+      border: 1px solid #a5f3fc;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.5);
+    }
+    .app-shell.official-frame .official-frame-ribbon { display: flex; }
+
+    /* Top Bar */
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .logo-star {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle, #ffdf6b, #ff5f6d 65%, #8a2be2);
+      display: grid; place-items: center; font-size: 18px;
+      box-shadow: 0 0 12px rgba(255, 110, 110, 0.55);
+    }
+    .brand-title {
+      font-size: 19px; font-weight: 800; letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #ffe08a, #ff7eb3);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .live-pill {
+      background: #e52020; color: #fff; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px; letter-spacing: 0.5px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: #e2e8f0;
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* Distinct Badge / Label Colors */
+    .pills-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px;
+      text-decoration: none;
+    }
+    .pill.official {
+      background: linear-gradient(90deg, #059669, #10b981);
+      border: 1.5px solid #6ee7b7;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+    }
+    .pill.vip {
+      background: linear-gradient(90deg, #b45309, #f59e0b, #facc15);
+      border: 1.5px solid #fef08a;
+      color: #140d02;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    }
+    .pill.diamond {
+      background: linear-gradient(90deg, #0369a1, #0ea5e9, #38bdf8);
+      border: 1.5px solid #bae6fd;
+      color: #f0f9ff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+    .pill.room {
+      background: linear-gradient(90deg, #6d28d9, #9333ea, #c084fc);
+      border: 1.5px solid #e9d5ff;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.45);
+    }
+    .pill.id-level {
+      background: linear-gradient(90deg, #be123c, #e11d48, #fb7185);
+      border: 1.5px solid #fecdd3;
+      color: #fff1f2;
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.5);
+    }
+
+    /* Voice Inputs */
+    .voice-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .voice-inputs input {
+      background: rgba(20, 26, 44, 0.9); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; padding: 7px 9px; color: #fff; font-size: 11px; outline: none;
+    }
+    .conn-status { font-size: 11px; color: #94a3b8; margin-bottom: 10px; padding: 0 2px; }
+    .conn-status.ok { color: #4ade80; font-weight: 600; }
+
+    /* Host Cards */
+    .hosts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .host-card {
+      position: relative; height: 142px; border-radius: 16px;
+      overflow: hidden; background: #171d2f; cursor: pointer;
+    }
+    .host-card.gold { border: 1.5px solid #e5b953; box-shadow: 0 0 14px rgba(229, 185, 83, 0.25); }
+    .host-card.purple { border: 1.5px solid #c084fc; box-shadow: 0 0 16px rgba(192, 132, 252, 0.35); }
+    .host-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .host-overlay {
+      position: absolute; inset: auto 0 0 0; padding: 18px 8px 8px;
+      background: linear-gradient(to top, rgba(6,8,16,0.92), transparent);
+    }
+    .host-name { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+    .host-id { font-size: 10px; color: #cbd5e1; text-decoration: none; display: block; margin-top: 1px; }
+    .cam-badge {
+      position: absolute; top: 7px; right: 7px; background: rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.28); border-radius: 50%;
+      width: 24px; height: 24px; font-size: 12px; display: grid; place-items: center;
+    }
+
+    /* 10 Seats Grid */
+    .seats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .seat {
+      position: relative;
+      background: rgba(25, 32, 52, 0.9);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 8px 3px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.2s;
+    }
+    .seat:active { transform: scale(0.96); }
+    .seat.active { border-color: #facc15; box-shadow: 0 0 10px rgba(250,204,21,0.35); }
+    .seat-photo-btn {
+      position: relative;
+      width: 42px; height: 42px;
+      margin: 0 auto 4px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.25);
+      background: #0f172a;
+      display: grid; place-items: center;
+    }
+    .seat-photo-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .seat-cam {
+      position: absolute; right: -2px; bottom: -2px;
+      font-size: 10px; background: rgba(0,0,0,0.75);
+      border-radius: 50%; padding: 1px 2px;
+    }
+    .seat-title { font-size: 10px; font-weight: 700; color: #f8fafc; }
+    .seat-sub { font-size: 8px; color: #94a3b8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Panels */
+    .panel-box {
+      background: rgba(20, 26, 44, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .panel-title { font-size: 12px; font-weight: 700; color: #fde047; margin-bottom: 8px; }
+    .row-flex { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .mini-btn {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn.gold { border-color: #facc15; background: rgba(250,204,21,0.18); color: #fef08a; }
+    .mini-btn.purple { border-color: #c084fc; background: rgba(192,132,252,0.18); color: #f3e8ff; }
+    .mini-btn.cyan { border-color: #22d3ee; background: rgba(6,182,212,0.22); color: #cffafe; }
+    .mini-btn.pk { border-color: #fb7185; background: rgba(244,63,94,0.22); color: #fecdd3; }
+    .room-input {
+      flex: 1; min-width: 140px;
+      background: #0f172a; border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 10px; padding: 7px 9px; color: #fff; font-size: 11px; outline: none;
+    }
+    .vol-row { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; margin-top: 6px; }
+    .vol-row:first-child { margin-top: 0; }
+    input[type="range"] { width: 100%; accent-color: #facc15; }
+
+    /* Intimacy & PK Bars */
+    .intimacy-bar-wrap, .pk-bar {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin: 6px 0 8px;
+    }
+    .intimacy-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ec4899, #f43f5e, #facc15);
+      transition: width 0.25s ease;
+    }
+    .intimacy-meta { display: flex; justify-content: space-between; font-size: 11px; color: #fbcfe8; }
+    .pk-bar { display: flex; border: none; }
+    .pk-left { background: #facc15; transition: width 0.25s; }
+    .pk-right { background: #c084fc; transition: width 0.25s; }
+
+    /* VIP Banner & Grid */
+    .vip-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 16px;
+      background: linear-gradient(110deg, rgba(168,125,36,0.28), rgba(76,29,149,0.38));
+      border: 1px solid rgba(234,179,8,0.5); margin-bottom: 10px; cursor: pointer;
+    }
+    .vip-banner-left { display: flex; align-items: center; gap: 10px; }
+    .vip-icon { font-size: 28px; }
+    .vip-banner-title { font-size: 14px; font-weight: 800; color: #fef08a; }
+    .vip-banner-sub { font-size: 11px; color: #e2e8f0; margin-top: 2px; }
+    .vip-grid { display: none; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .vip-grid.open { display: grid; }
+    .vip-card {
+      background: rgba(24, 30, 50, 0.92); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 9px; text-decoration: none; color: #fff;
+    }
+    .vip-card.draft { border-style: dashed; border-color: #f59e0b; }
+    .vip-card strong { font-size: 12px; color: #fde047; display: block; }
+    .vip-card span { font-size: 10px; color: #cbd5e1; display: block; margin-top: 2px; }
+    .vip-card .wa-tag { font-size: 10px; color: #4ade80; font-weight: 700; margin-top: 5px; }
+
+    /* Recharge & Free Diamonds */
+    .wa-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 13px; border-radius: 14px;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #fff; font-size: 15px; font-weight: 800; text-decoration: none;
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
+    }
+    .daily-wrap { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .daily-btn {
+      border: 1px solid #34d399; background: #064e3b; color: #a7f3d0;
+      font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    }
+    .daily-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* Log Panel */
+    .log-panel {
+      background: rgba(17, 24, 39, 0.85); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 10px 12px; max-height: 130px; overflow-y: auto;
+      font-size: 12px; line-height: 1.55; color: #e2e8f0;
+    }
+
+    /* Bottom Bar */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 440px; height: 64px;
+      background: rgba(13, 18, 30, 0.96); border-top: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(12px); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50;
+    }
+    .nav-item {
+      background: none; border: none; color: #cbd5e1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .nav-item span.icon { font-size: 18px; }
+    .nav-item.active { color: #facc15; }
+  </style>
+</head>
+<body>
+  <div class="app-shell official-frame" id="appShell">
+    <div class="official-frame-ribbon" id="officialFrameRibbon">🛡️ OFFICIAL FRAME ACTIVE</div>
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-star">⭐</div>
+        <div class="brand-title">JALSA LIFE</div>
+        <span class="live-pill">LIVE</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="notifBtn" type="button" title="Notifications">🔔</button>
+        <button class="icon-btn" id="menuBtn" type="button" title="Menu">☰</button>
+      </div>
+    </div>
+
+    <div class="pills-row">
+      <span class="pill official">✔ Official Room</span>
+      <span class="pill vip" id="optionalVipTag">👑 VIP 12 Official</span>
+      <span class="pill diamond" id="diamondBadge">💎 Diamonds: 0</span>
+      <span class="pill room" id="roomBadge">🏠 Room: jalsa-room-1</span>
+      <span class="pill id-level" id="idLevelBadge">⭐ ID Level: Lv.10</span>
+    </div>
+
+    <div class="voice-inputs">
+      <input type="text" id="roomInput" value="jalsa-room-1" placeholder="Room Name" />
+      <input type="text" id="identityInput" placeholder="User ID" />
+    </div>
+    <div class="conn-status" id="connStatus">🔴 Voice: Disconnected (Join Voice dabayein)</div>
+
+    <input type="file" id="photoInput" accept="image/*" style="display:none;" />
+    <input type="file" id="songInput" accept="audio/*" style="display:none;" />
+
+    <!-- Host Cards -->
+    <div class="hosts-grid">
+      <div class="host-card gold" id="host1Card">
+        <img id="host1Img" src="https://ui-avatars.com/api/?name=Badal&background=1e293b&color=facc15&size=300" alt="Host Badal" />
+        <div class="cam-badge">📷</div>
+        <div class="host-overlay">
+          <div class="host-name">Host: Badal <span style="color:#4ade80;">✔</span></div>
+          <a class="host-id" href="https://instagram.com/mr_badal_10_302" target="_blank" rel="noopener">@mr_badal_10_302</a>
+        </div>
+      </div>
+
+      <div class="host-card purple" id="host2Card">
+        <img id="host2Img" src="https://ui-avatars.com/api/?name=Jalsa+Saheli&background=3b0764&color=f0abfc&size=300" alt="Jalsa Saheli" />
+        <div class="cam-badge">📷</div>
+        <div class="host-overlay">
+          <div class="host-name">Saheli <span style="color:#c084fc;">💎</span></div>
+          <div class="host-id">@Jalsa_Saheli_Official</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 Seats Grid -->
+    <div class="seats-grid" id="seatsGrid"></div>
+
+    <!-- Admin Button + Panel -->
+    <div class="panel-box">
+      <div class="row-flex" style="justify-content:space-between; margin-bottom:6px;">
+        <div class="panel-title" style="margin-bottom:0;">🛡️ Room Admin Controls</div>
+        <button type="button" class="mini-btn gold" id="openAdminBtn">🛡️ Admin</button>
+      </div>
+      <div id="adminRoleBadge" style="font-size:11px; color:#cbd5e1;">Role: Checking...</div>
+
+      <div id="adminPanel" style="display:none; margin-top:8px;">
+        <div class="row-flex" style="margin-bottom:6px;">
+          <input type="text" class="room-input" id="adminTargetId" placeholder="User ID / ID Number dalein..." />
+          <button type="button" class="mini-btn gold" id="grantAdminBtn">+ Admin Lagayein</button>
+          <button type="button" class="mini-btn pk" id="revokeAdminBtn">✕ Hatayein</button>
+        </div>
+        <div class="row-flex" style="margin-bottom:6px;">
+          <button type="button" class="mini-btn" id="toggleOwnerModeBtn">🔑 Official Owner Mode: ON</button>
+        </div>
+        <div id="adminListBox" style="font-size:11px; color:#fde047;">Admins: None</div>
+      </div>
+    </div>
+
+    <!-- Intimacy System (10 Levels default, 7 Levels toggle) -->
+    <div class="panel-box">
+      <div class="panel-title">💞 Intimacy Level — <span id="intimacyLevelLabel">Lv.10 / 10</span></div>
+      <div class="intimacy-meta">
+        <span id="intimacyPartnerLabel">Partner: Seat 2</span>
+        <span id="intimacyPointsLabel">9000 / 9000 pts</span>
+      </div>
+      <div class="intimacy-bar-wrap">
+        <div class="intimacy-bar-fill" id="intimacyBarFill"></div>
+      </div>
+      <div class="row-flex">
+        <button type="button" class="mini-btn purple" id="addIntimacyBtn">+50 Intimacy</button>
+        <button type="button" class="mini-btn gold" id="maxIntimacyBtn">✨ Max / Puri Karein</button>
+        <button type="button" class="mini-btn" id="mode7Btn">Mode: 10 Lv</button>
+      </div>
+    </div>
+
+    <!-- Seat Song & Volume Sliders -->
+    <div class="panel-box">
+      <div class="panel-title">🎵 Seat Song & Volume Controls</div>
+      <div class="row-flex" style="margin-bottom:8px;">
+        <button type="button" class="mini-btn gold" id="pickSongBtn" style="flex:1;">🎵 Seat Song Choose</button>
+        <button type="button" class="mini-btn purple" id="toggleSongBtn" style="flex:1;">▶️ Play / Stop</button>
+      </div>
+      <div class="vol-row"><span>🎶 Song Volume</span><span id="songVolLabel">80%</span></div>
+      <input type="range" id="songVolSlider" min="0" max="100" value="80" />
+      <div class="vol-row"><span>🎙️ Mic Volume</span><span id="micVolLabel">100%</span></div>
+      <input type="range" id="micVolSlider" min="0" max="150" value="100" />
+    </div>
+
+    <!-- Direct VIP 12 + Optional Tag + Official Frame -->
+    <div class="panel-box">
+      <div class="panel-title">👑 VIP 12 Direct, Tag & Official Frame</div>
+      <div class="row-flex">
+        <button type="button" class="mini-btn gold" id="claimVip12Btn">💎 Claim VIP 12 (10.5M)</button>
+        <button type="button" class="mini-btn" id="toggleVipTagBtn">🏷️ Optional Tag: ON</button>
+        <button type="button" class="mini-btn cyan" id="toggleOfficialFrameBtn">🖼️ Official Frame: ON</button>
+      </div>
+    </div>
+
+    <!-- 2 Official Rooms + Custom Room Creator -->
+    <div class="panel-box">
+      <div class="panel-title">🏠 Rooms (Official & Custom)</div>
+      <div class="row-flex" style="margin-bottom:8px;">
+        <button type="button" class="mini-btn" data-room="jalsa-welcome-room" data-label="Official New Welcome Room">🎉 Official New Welcome Room</button>
+        <button type="button" class="mini-btn pk" data-room="jalsa-pk-room" data-label="Official PK Room">⚔️ Official PK Room</button>
+      </div>
+      <div class="row-flex">
+        <input type="text" class="room-input" id="customRoomName" placeholder="Apna room naam likhein..." />
+        <button type="button" class="mini-btn gold" id="createRoomBtn">+ Create Room</button>
+      </div>
+      <div class="row-flex" id="customRoomsList" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- PK Battle Controls -->
+    <div class="panel-box">
+      <div class="panel-title">⚔️ PK Battle — <span id="pkTimer">00:00 (Idle)</span></div>
+      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
+        <span>Host 1: <strong id="pkLeftScore">0</strong></span>
+        <span>Host 2: <strong id="pkRightScore">0</strong></span>
+      </div>
+      <div class="pk-bar">
+        <div class="pk-left" id="pkLeftBar" style="width:50%;"></div>
+        <div class="pk-right" id="pkRightBar" style="width:50%;"></div>
+      </div>
+      <div class="row-flex">
+        <button type="button" class="mini-btn pk" id="startPkBtn">▶️ Start PK (3m)</button>
+        <button type="button" class="mini-btn gold" id="pkLeftBtn">+100 Host 1</button>
+        <button type="button" class="mini-btn purple" id="pkRightBtn">+100 Host 2</button>
+        <button type="button" class="mini-btn" id="endPkBtn">⏹️ End PK</button>
+      </    </div>
+
+    <!-- VIP Banner & List -->
+    <div class="vip-banner" id="vipToggle">
+      <div class="vip-banner-left">
+        <div class="vip-icon">💎</div>
+        <div>
+          <div class="vip-banner-title">VIP 1 to VIP 12 (All in M)</div>
+          <div class="vip-banner-sub">Tap to view VIP list & recharge on WhatsApp</div>
+        </div>
+      </div>
+      <div style="font-size:18px;color:#fde047;">›</div>
+    </div>
+    <div class="vip-grid" id="vipGrid"></div>
+
+    <!-- WhatsApp Recharge -->
+    <a class="wa-btn" href="https://wa.me/919026318939?text=Hello%2C%20I%20want%20to%20recharge%20diamonds%20on%20Jalsa%20Life" target="_blank" rel="noopener">
+      <span>💬</span> WhatsApp Recharge (9026318939)
+    </a>
+
+    <div class="daily-wrap">
+      <button class="daily-btn" id="dailyFreeBtn" type="button">💎 Claim 10 Free Diamonds Daily!</button>
+      <button type="button" class="mini-btn gold" id="downloadAppBtn">⬇️ Download Jalsa Life (index.html)</button>
+    </div>
+
+    <div class="log-panel" id="logBox">
+      <div>🎉 Welcome to Jalsa Life Official Room!</div>
+      <div>👑 Host: Badal (@mr_badal_10_302) is LIVE</div>
+    </div>
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="bottom-nav">
+    <button class="nav-item" id="joinBtn" type="button"><span class="icon">🎙️</span>Join Voice</button>
+    <button class="nav-item" id="micBtn" type="button"><span class="icon">🔇</span>Mic Off</button>
+    <button class="nav-item" id="giftBtn" type="button"><span class="icon">🎁</span>Send Gift</button>
+    <button class="nav-item" id="commentBtn" type="button"><span class="icon">💬</span>Comment</button>
+  </div>
+
+  <script>
+    const SERVER_URL = 'https://jalsa-ws-server.onrender.com';
+    const WHATSAPP_NUMBER = '919026318939';
+    const VIP12_DIAMONDS = 10500000;
+    const ID_MAX_LEVEL = 10;
+    const OFFICIAL_ROOMS = ['jalsa-room-1', 'jalsa-welcome-room', 'jalsa-pk-room'];
+
+    const INTIMACY_LEVELS_10 = [
+      { lv: 1, name: 'Stranger', need: 100 },
+      { lv: 2, name: 'Acquaintance', need: 250 },
+      { lv: 3, name: 'Friend', need: 500 },
+      { lv: 4, name: 'Close Friend', need: 900 },
+      {       { lv: 5, name: 'Buddy', need: 1500 },
+      { lv: 6, name: 'Bestie', need: 2300 },
+      { lv: 7, name: 'Soulmate', need: 3400 },
+      { lv: 8, name: 'Confidant', need: 4800 },
+      { lv: 9, name: 'Royal Bond', need: 6600 },
+      { lv: 10, name: 'Eternal Jalsa', need: 9000 }
+    ];
+
+    const memoryStorage = {};
+    function storageGet(key) {
+      try { return window.localStorage.getItem(key); } catch (_) { return memoryStorage[key] ?? null; }
+    }
+    function storageSet(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (_) { memoryStorage[key] = val; }
+    }
+    function loadJsonStorage(key, fallback) {
+      try { return JSON.parse(storageGet(key) || JSON.stringify(fallback)); } catch (_) { return fallback; }
+    }
+    function saveJsonStorage(key, val) {
+      storageSet(key, JSON.stringify(val));
+    }
+
+    const VIP_LEVELS = [
+      { level: 'VIP 1', price: '₹1,920', diamonds: '0.0105M', pts: 200 },
+      { level: 'VIP 2', price: '₹4,800', diamonds: '0.02605M', pts: 500 },
+      { level: 'VIP 3', price: '₹14,400', diamonds: '0.07605M', pts: 1500 },
+      { level: 'VIP 4', price: '₹28,800', diamonds: '0.15907M', pts: 3000 },
+      { level: 'VIP 5', price: '₹48,000', diamonds: '0.2625M', pts: 5000 },
+      { level: 'VIP 6', price: '₹76,800', diamonds: '0.42M', pts: 8000 },
+      { level: 'VIP 7', price: '₹1,44,000', diamonds: '0.785M', pts: 15000 },
+      { level: 'VIP 8', price: '₹3,84,000', diamonds: '2.1M', pts: 40000 },
+      { level: 'VIP 9 (Draft)', price: '₹5,75,000', diamonds: '3.15M', pts: 60000, draft: true },
+      { level: 'VIP 10', price: '₹7,66,000', diamonds: '4.2M', pts: 80000 },
+      { level: 'VIP 11', price: '₹14,35,000', diamonds: '7.85M', pts: 150000 },
+      { level: 'VIP 12', price: '₹19,14,000', diamonds: '10.5M', pts: 200000 }
+    const appShell = document.getElementById('appShell');
+    const logBox = document.getElementById('logBox');
+    const connStatus = document.getElementById('connStatus');
+    const diamondBadge = document.getElementById('diamondBadge');
+    const roomBadge = document.getElementById('roomBadge');
+    const dailyFreeBtn = document.getElementById('dailyFreeBtn');
+    const seatsGrid = document.getElementById('seatsGrid');
+    const vipGrid = document.getElementById('vipGrid');
+    const photoInput = document.getElementById('photoInput');
+    const roomInput = document.getElementById('roomInput');
+    const identityInput = document.getElementById('identityInput');
+
+    const savedUid = storageGet('jalsa_uid') || ('u_' + Math.floor(100000 + Math.random() * 900000));
+    storageSet('jalsa_uid', savedUid);
+    identityInput.value = savedUid;
+    const OFFICIAL_OWNERS = ['mr_badal_10_302', savedUid];
+
+    let selectedSeat = 1;
+    let lkRoom = null;
+    let micEnabled = false;
+    let currentPhotoKey = null;
+    let userDiamonds = Number(storageGet('jalsa_diamonds') || 10);
+
+    function log(msg) {
+      const div = document.createElement('div');
+      div.textContent = msg;
+      logBox.appendChild(div);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function getCurrentRoomId() { return (roomInput.value || 'jalsa-room-1').trim(); }
+    function getCurrentUid() { return (identityInput.value || savedUid).trim(); }
+
+    function updateDiamonds() {
+      storageSet('jalsa_diamonds', String(userDiamonds));
+      diamondBadge.textContent = `💎 Diamonds: ${userDiamonds.toLocaleString('en-IN')}`;
+    }
+    updateDiamonds();
+
+    // Official Frame toggle
+    const toggleOfficialFrameBtn = document.getElementById('toggleOfficialFrameBtn');
+    let officialFrameEnabled = storageGet('jalsa_official_frame') !== 'off';
+    function renderOfficialFrame() {
+      appShell.classList.toggle('official-frame', officialFrameEnabled);
+      toggleOfficialFrameBtn.textContent = `🖼️ Official Frame: ${officialFrameEnabled ? 'ON' : 'OFF'}`;
+    }
+    renderOfficialFrame();
+    toggleOfficialFrameBtn.addEventListener('click', () => {
+      officialFrameEnabled = !officialFrameEnabled;
+      storageSet('jalsa_official_frame', officialFrameEnabled ? 'on' : 'off');
+      renderOfficialFrame();
+      log(`🖼️ Official Frame ${officialFrameEnabled ? 'ON' : 'OFF'}`);
+    });
+
+    // Top icons
+    document.getElementById('notifBtn').addEventListener('click', () => log('🔔 Room notifications active.'));
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      const open = vipGrid.classList.toggle('open');
+      log(open ? '📋 VIP 1–12 list opened.' : '📋 VIP list closed.');
+    });
+
+    // Daily 10 Free Diamonds
+    const todayKey = new Date().toISOString().slice(0, 10);
+    if (storageGet('jalsa_daily_claim') === todayKey) {
+      dailyFreeBtn.disabled = true;
+      dailyFreeBtn.textContent = '✅ 10 Free Diamonds Claimed Today';
+    }
+    dailyFreeBtn.addEventListener('click', () => {
+      if (storageGet('jalsa_daily_claim') === todayKey) return;
+      userDiamonds += 10;
+      storageSet('jalsa_daily_claim', todayKey);
+      updateDiamonds();
+      dailyFreeBtn.disabled = true;
+      dailyFreeBtn.textContent = '✅ 10 Free Diamonds Claimed Today';
+      log('💎 +10 Free Diamonds Claimed!');
+    });
+
+    // Download HTML button
+    document.getElementById('downloadAppBtn').addEventListener('click', () => {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'jalsa-life-index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        log('⬇️ Download started: jalsa-life-index.html');
+      } catch (err) {
+        log('⚠️ Download error: ' + err.message);
+      }
+    });
+
+    // Intimacy System (10 Levels default, 7 Levels toggle)
+    let intimacyMaxLv = Number(storageGet('jalsa_intimacy_mode') || 10) === 7 ? 7 : 10;
+    let intimacyPoints = Number(storageGet('jalsa_intimacy_pts') || INTIMACY_LEVELS_10[9].need);
+
+    const intimacyLevelLabel = document.getElementById('intimacyLevelLabel');
+    const intimacyPartnerLabel = document.getElementById('intimacyPartnerLabel');
+    const intimacyPointsLabel = document.getElementById('intimacyPointsLabel');
+    const intimacyBarFill = document.getElementById('intimacyBarFill');
+    const mode7Btn = document.getElementById('mode7Btn');
+
+    function getIntimacyLevels() { return INTIMACY_LEVELS_10.slice(0, intimacyMaxLv); }
+
+    function renderIntimacy() {
+      const levels = getIntimacyLevels();
+      const cap = levels[levels.length - 1].need;
+      const clamped = Math.min(intimacyPoints, cap);
+
+      let current = levels[0];
+      let prevNeed = 0;
+      for (let i = 0; i < levels.length; i++) {
+        if (clamped >= levels[i].need && i < levels.length - 1) {
+          prevNeed = levels[i].need;
+          current = levels[i + 1];
+        } else if (clamped >= levels[levels.length - 1].need) {
+          current = levels[levels.length - 1];
+          prevNeed = levels.length > 1 ? levels[levels.length - 2].need : 0;
+          break;
+        } else {
+          current = levels[i];
+          break;
+        }
+      }
+
+      const span = Math.max(1, current.need - prevNeed);
+      const pct = clamped >= cap ? 100 : Math.max(0, Math.min(100, Math.round(((clamped - prevNeed) / span) * 100)));
+
+      intimacyLevelLabel.textContent = `Lv.${current.lv} / ${intimacyMaxLv} (${current.name})`;
+      intimacyPartnerLabel.textContent = `Partner: Seat ${selectedSeat === 1 ? 2 : selectedSeat}`;
+      intimacyPointsLabel.textContent = `${clamped} / ${cap} pts`;
+      intimacyBarFill.style.width = `${pct}%`;
+      mode7Btn.textContent = `Mode: ${intimacyMaxLv} Lv`;
+      storageSet('jalsa_intimacy_pts', String(clamped));
+    }
+
+    document.getElementById('addIntimacyBtn').addEventListener('click', () => {
+      const cap = getIntimacyLevels().slice(-1)[0].need;
+      intimacyPoints = Math.min(cap, intimacyPoints + 50);
+      renderIntimacy();
+      if (socket && socket.connected) {
+        socket.emit('intimacy-update', { room: getCurrentRoomId(), seat: selectedSeat, points: intimacyPoints, maxLv: intimacyMaxLv });
+      }
+      log(`💞 Seat ${selectedSeat} intimacy +50`);
+    });
+
+    document.getElementById('maxIntimacyBtn').addEventListener('click', () => {
+      intimacyPoints = getIntimacyLevels().slice(-1)[0].need;
+      renderIntimacy();
+      log(`✨ Intimacy Level ${intimacyMaxLv} (Full) kar diya gaya!`);
+    });
+
+    mode7Btn.addEventListener('click', () => {
+      intimacyMaxLv = intimacyMaxLv === 10 ? 7 : 10;
+      storageSet('jalsa_intimacy_mode', String(intimacyMaxLv));
+      const cap = getIntimacyLevels().slice(-1)[0].need;
+      intimacyPoints = Math.min(intimacyPoints, cap);
+      renderIntimacy();
+      log(`💞 Intimacy mode switched to ${intimacyMaxLv} levels`);
+    });
+
+    // ID Level 10
+    let userIdLevel = Number(storageGet('jalsa_id_level') || ID_MAX_LEVEL);
+    function setUserIdLevel(lv) {
+      userIdLevel = Math.max(1, Math.min(ID_MAX_LEVEL, Number(lv) || ID_MAX_LEVEL));
+      storageSet('jalsa_id_level', String(userIdLevel));
+      document.getElementById('idLevelBadge').textContent = `⭐ ID Level: Lv.${userIdLevel}`;
+      if (userIdLevel >= 10) {
+        intimacyMaxLv = 10;
+        storageSet('jalsa_intimacy_mode', '10');
+        intimacyPoints = INTIMACY_LEVELS_10[9].need;
+      }
+      renderIntimacy();
+      if (socket && socket.connected) {
+        socket.emit('id-level-update', { uid: getCurrentUid(), level: userIdLevel });
+      }
+    }
+    setUserIdLevel(10);
+
+    // Photo Upload (Hosts + All 10 Seats)
+    function openPhotoPicker(key) {
+      currentPhotoKey = key;
+      photoInput.value = '';
+      photoInput.click();
+    }
+
+    function applySavedPhotos() {
+      const h1 = storageGet('jalsa_photo_host1');
+      const h2 = storageGet('jalsa_photo_host2');
+      if (h1) document.getElementById('host1Img').src = h1;
+      if (h2) document.getElementById('host2Img').src = h2;
+    }
+    applySavedPhotos();
+
+    document.getElementById('host1Card').addEventListener('click', () => openPhotoPicker('host1'));
+    document.getElementById('host2Card').addEventListener('click', () => openPhotoPicker('host2'));
+    document.querySelector('.host-id').addEventListener('click', (e) => e.stopPropagation());
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !currentPhotoKey) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        storageSet('jalsa_photo_' + currentPhotoKey, ev.target.result);
+        applySavedPhotos();
+        renderSeats();
+        log(`📷 Photo updated for ${currentPhotoKey}`);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 10 Seats Grid
+    function renderSeats() {
+      seatsGrid.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const key = 'seat_' + i;
+        const savedPhoto = storageGet('jalsa_photo_' + key);
+        const defaultAvatar = `https://ui-avatars.com/api/?name=S${i}&background=1e293b&color=f8fafc&size=128`;
+        const seat = document.createElement('div');
+        seat.className = 'seat' + (i === selectedSeat ? ' active' : '');
+        const label = i === 1 ? 'Host' : (i === 2 ? 'Saheli' : 'Empty');
+
+        seat.innerHTML = `
+          <div class="seat-photo-btn" title="Change Seat ${i} Photo">
+            <img src="${savedPhoto || defaultAvatar}" alt="Seat ${i}" />
+            <span class="seat-cam">📷</span>
+          </div>
+          <div class="seat-title">Seat ${i}</div>
+          <div class="seat-sub">${label}</div>
+        `;
+
+        seat.addEventListener('click', () => {
+          selectedSeat = i;
+          renderSeats();
+          renderIntimacy();
+          log(`🪑 Selected Seat ${i}`);
+        });
+
+        seat.querySelector('.seat-photo-btn').addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          selectedSeat = i;
+          renderSeats();
+          renderIntimacy();
+          openPhotoPicker(key);
+        });
+
+        seatsGrid.appendChild(seat);
+      }
+    }
+    renderSeats();
+
+    // Admin System (Official + Custom Room Owner)
+    let roomOwners = loadJsonStorage('jalsa_room_owners', {});
+    let roomAdmins = loadJsonStorage('jalsa_room_admins', {});
+    let officialOwnerMode = storageGet('jalsa_official_owner_mode') !== 'off';
+
+    function isCurrentUserRoomAdmin(roomId = getCurrentRoomId(), uid = getCurrentUid()) {
+      const isOfficial = OFFICIAL_ROOMS.includes(roomId);
+      if (isOfficial && officialOwnerMode && OFFICIAL_OWNERS.includes(uid)) return true;
+      if (!isOfficial && roomOwners[roomId] === uid) return true;
+      return (roomAdmins[roomId] || []).includes(uid);
+    }
+
+    const adminPanel = document.getElementById('adminPanel');
+    const adminRoleBadge = document.getElementById('adminRoleBadge');
+    const adminListBox = document.getElementById('adminListBox');
+    const toggleOwnerModeBtn = document.getElementById('toggleOwnerModeBtn');
+
+    function renderAdminUI() {
+      const roomId = getCurrentRoomId();
+      const uid = getCurrentUid();
+      const isOfficial = OFFICIAL_ROOMS.includes(roomId);
+      const ownerId = roomOwners[roomId] || (isOfficial ? 'Official (Badal)' : 'Unassigned');
+      const admins = roomAdmins[roomId] || [];
+      const canManage = isCurrentUserRoomAdmin(roomId, uid);
+
+      adminRoleBadge.textContent = `Room: ${roomId} | Owner: ${ownerId} | Access: ${canManage ? 'ADMIN / OWNER ✅' : 'MEMBER'}`;
+      adminListBox.textContent = admins.length ? `Admins: ${admins.join(', ')}` : 'Admins: None';
+      toggleOwnerModeBtn.textContent = `🔑 Official Owner Mode: ${officialOwnerMode ? 'ON' : 'OFF'}`;
+    }
+    renderAdminUI();
+
+    document.getElementById('openAdminBtn').addEventListener('click', () => {
+      adminPanel.style.display = adminPanel.style.display === 'none' ? 'block' : 'none';
+      renderAdminUI();
+    });
+
+    toggleOwnerModeBtn.addEventListener('click', () => {
+      officialOwnerMode = !officialOwnerMode;
+      storageSet('jalsa_official_owner_mode', officialOwnerMode ? 'on' : 'off');
+      renderAdminUI();
+      log(`🔑 Official Owner Mode ${officialOwnerMode ? 'ON' : 'OFF'}`);
+    });
+
+    function updateAdminRole(action) {
+      const roomId = getCurrentRoomId();
+      const actorUid = getCurrentUid();
+      const targetId = (document.getElementById('adminTargetId').value || '').trim();
+
+      if (!isCurrentUserRoomAdmin(roomId, actorUid)) {
+        return log('⚠️ Sirf Official Owner ya is Room ke Owner/Admin hi admin laga sakte hain');
+      }
+      if (!targetId) return log('⚠️ Pehle User ID / ID Number dalein');
+
+      const set = new Set(roomAdmins[roomId] || []);
+      if (action === 'grant') {
+        set.add(targetId);
+        log(`🛡️ ${targetId} ko "${roomId}" me Admin bana diya gaya`);
+      } else {
+        set.delete(targetId);
+        log(`✕ ${targetId} ka Admin hak "${roomId}" se hata diya gaya`);
+      }
+      roomAdmins[roomId] = Array.from(set);
+      saveJsonStorage('jalsa_room_admins', roomAdmins);
+
+      if (socket && socket.connected) {
+        socket.emit('admin-role-update', { room: roomId, targetId, action, by: actorUid });
+      }
+      document.getElementById('adminTargetId').value = '';
+      renderAdminUI();
+    }
+
+    document.getElementById('grantAdminBtn').addEventListener('click', () => updateAdminRole('grant'));
+    document.getElementById('revokeAdminBtn').addEventListener('click', () => updateAdminRole('revoke'));
+    roomInput.addEventListener('input', renderAdminUI);
+    identityInput.addEventListener('input', renderAdminUI);
+
+    // Direct VIP 12 + Optional Tag
+    const optionalVipTag = document.getElementById('optionalVipTag');
+    const toggleVipTagBtn = document.getElementById('toggleVipTagBtn');
+    let vipTagEnabled = storageGet('jalsa_vip12_tag') !== 'off';
+
+    function renderVipTag() {
+      optionalVipTag.style.display = vipTagEnabled ? 'inline-flex' : 'none';
+      toggleVipTagBtn.textContent = `🏷️ Optional Tag: ${vipTagEnabled ? 'ON' : 'OFF'}`;
+    }
+    renderVipTag();
+
+    toggleVipTagBtn.addEventListener('click', () => {
+      vipTagEnabled = !vipTagEnabled;
+      storageSet('jalsa_vip12_tag', vipTagEnabled ? 'on' : 'off');
+      renderVipTag();
+      log(`🏷️ Optional VIP 12 tag ${vipTagEnabled ? 'ON' : 'OFF'}`);
+    });
+
+    document.getElementById('claimVip12Btn').addEventListener('click', () => {
+      userDiamonds = Math.max(userDiamonds, VIP12_DIAMONDS);
+      updateDiamonds();
+      vipTagEnabled = true;
+      storageSet('jalsa_vip12_tag', 'on');
+      renderVipTag();
+      if (socket && socket.connected) {
+        socket.emit('vip-activated', { uid: getCurrentUid(), level: 12, diamonds: VIP12_DIAMONDS });
+      }
+      log('👑 VIP 12 activated! 10.5M Diamonds & Optional Tag enabled.');
+    });
+
+    // Rooms: 2 Official + Custom Rooms
+    function switchRoom(roomId, label) {
+      roomInput.value = roomId;
+      roomBadge.textContent = `🏠 Room: ${label}`;
+      if (socket && socket.connected) {
+        socket.emit('join-room', { room: roomId, uid: getCurrentUid() });
+      }
+      renderAdminUI();
+      log(`🏠 Switched to ${label} (${roomId})`);
+    }
+
+    document.querySelectorAll('[data-room]').forEach((btn) => {
+      btn.addEventListener('click', () => switchRoom(btn.dataset.room, btn.dataset.label));
+    });
+
+    const customRoomsList = document.getElementById('customRoomsList');
+    function getCustomRooms() { return loadJsonStorage('jalsa_custom_rooms', []); }
+    function renderCustomRooms() {
+      customRoomsList.innerHTML = '';
+      getCustomRooms().forEach((r) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mini-btn';
+        b.textContent = `🚪 ${r}`;
+        b.addEventListener('click', () => switchRoom(r, r));
+        customRoomsList.appendChild(b);
+      });
+    }
+    renderCustomRooms();
+
+    document.getElementById('createRoomBtn').addEventListener('click', () => {
+      const input = document.getElementById('customRoomName');
+      const raw = (input.value || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+      if (!raw) return log('⚠️ Pehle room ka naam likhein');
+      const rooms = getCustomRooms();
+      if (!rooms.includes(raw)) {
+        rooms.push(raw);
+        saveJsonStorage('jalsa_custom_rooms', rooms);
+      }
+      if (!OFFICIAL_ROOMS.includes(raw) && !roomOwners[raw]) {
+        roomOwners[raw] = getCurrentUid();
+        saveJsonStorage('jalsa_room_owners', roomOwners);
+      }
+      input.value = '';
+      renderCustomRooms();
+      switchRoom(raw, raw);
+    });
+
+    // PK Battle Controls
+    let pkLeft = 0, pkRight = 0, pkSeconds = 0, pkInterval = null;
+    const pkTimerEl = document.getElementById('pkTimer');
+    const pkLeftScoreEl = document.getElementById('pkLeftScore');
+    const pkRightScoreEl = document.getElementById('pkRightScore');
+    const pkLeftBarEl = document.getElementById('pkLeftBar');
+    const pkRightBarEl = document.getElementById('pkRightBar');
+
+    function renderPk() {
+      pkLeftScoreEl.textContent = pkLeft;
+      pkRightScoreEl.textContent = pkRight;
+      const total = pkLeft + pkRight;
+      const leftPct = total === 0 ? 50 : Math.round((pkLeft / total) * 100);
+      pkLeftBarEl.style.width = `${leftPct}%`;
+      pkRightBarEl.style.width = `${100 - leftPct}%`;
+      const m = String(Math.floor(pkSeconds / 60)).padStart(2, '0');
+      const s = String(pkSeconds % 60).padStart(2, '0');
+      pkTimerEl.textContent = pkInterval ? `${m}:${s} LIVE` : `${m}:${s} (Idle)`;
+    }
+    renderPk();
+
+    function emitPk(action, side) {
+      if (socket && socket.connected) {
+        socket.emit('pk-event', { room: getCurrentRoomId(), action, side, pkLeft, pkRight, pkSeconds });
+      }
+     document.getElementById('startPkBtn').addEventListener('click', () => {
+      clearInterval(pkInterval);
+      pkLeft = 0; pkRight = 0; pkSeconds = 180;
+      pkInterval = setInterval(() => {
+        pkSeconds -= 1;
+        if (pkSeconds <= 0) {
+          clearInterval(pkInterval); pkInterval = null; pkSeconds = 0;
+          const winner = pkLeft === pkRight ? 'Draw' : (pkLeft > pkRight ? 'Host 1' : 'Host 2');
+          log(`🏆 PK khatam! Winner: ${winner}`);
+        }
+        renderPk();
+      }, 1000);
+      renderPk();
+      emitPk('start');
+      log('⚔️ PK Battle shuru (3 min)!');
+    });
+
+    document.getElementById('pkLeftBtn').addEventListener('click', () => { pkLeft += 100; renderPk(); emitPk('score', 'left'); });
+    document.getElementById('pkRightBtn').addEventListener('click', () => { pkRight += 100; renderPk(); emitPk('score', 'right'); });
+    document.getElementById('endPkBtn').addEventListener('click', () => {
+      clearInterval(pkInterval); pkInterval = null; pkSeconds = 0;
+      renderPk(); emitPk('end');
+      log('⏹️ PK Battle stop kar diya gaya');
+    });
+
+    // VIP Grid Toggle
+    document.getElementById('vipToggle').addEventListener('click', () => vipGrid.classList.toggle('open'));
+
+    VIP_LEVELS.forEach(v => {
+      const text = encodeURIComponent(`Hello, I want to recharge ${v.level} (${v.price} / ${v.diamonds} Diamonds) on Jalsa Life`);
+      const a = document.createElement('a');
+      a.className = 'vip-card' + (v.draft ? ' draft' : '');
+      a.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.innerHTML = `
+        <strong>${v.level}</strong>
+        <span>${v.price} • ${v.diamonds}</span>
+        <span>Pts: ${v.pts}</span>
+        <div class="wa-tag">WhatsApp Recharge →</div>
+      `;
+      vipGrid.appendChild(a);
+    });
+
+    // Socket.IO
+    let socket = null;
+    try {
+      if (typeof window.io === 'function') {
+        socket = window.io(SERVER_URL, { autoConnect: true, timeout: 8000 });
+        socket.on('connect', () => log('🟢 Live server connected'));
+        socket.on('connect_error', () => log('🟡 Live server waking up / offline'));
+        socket.on('chat-message', (data) => {
+          if (data && data.msg) log(`💬 ${data.uid || 'User'}: ${data.msg}`);
+        });
+      }
+    } catch (err) {
+      log('⚠️ Socket init skipped: ' + err.message);
+    }
+
+    // Seat Song Player + Volume Sliders
+    const songInput = document.getElementById('songInput');
+    const pickSongBtn = document.getElementById('pickSongBtn');
+    const toggleSongBtn = document.getElementById('toggleSongBtn');
+    const songVolSlider = document.getElementById('songVolSlider');
+    const micVolSlider = document.getElementById('micVolSlider');
+    const songVolLabel = document.getElementById('songVolLabel');
+    const micVolLabel = document.getElementById('micVolLabel');
+
+    const seatSongs = {};
+    const songAudio = new Audio();
+    songAudio.crossOrigin = 'anonymous';
+    songAudio.volume = 0.8;
+
+    let playingSeat = null;
+    let songPublication = null;
+    let audioCtx = null;
+    let songGainNode = null;
+    let songDestNode = null;
+
+    function ensureSongAudioGraph() {
+      if (audioCtx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      try {
+        audioCtx = new AudioContextClass();
+        const source = audioCtx.createMediaElementSource(songAudio);
+        songGainNode = audioCtx.createGain();
+        songGainNode.gain.value = Number(songVolSlider.value) / 100;
+        songDestNode = audioCtx.createMediaStreamDestination();
+        source.connect(songGainNode);
+        songGainNode.connect(audioCtx.destination);
+        songGainNode.connect(songDestNode);
+      } catch (_) {
+        audioCtx = null;
+      }
+    }
+
+    songVolSlider.addEventListener('input', () => {
+      const val = Number(songVolSlider.value);
+      songVolLabel.textContent = `${val}%`;
+      songAudio.volume = Math.min(1, val / 100);
+      if (songGainNode) songGainNode.gain.value = val / 100;
+    });
+
+    micVolSlider.addEventListener('input', () => {
+      const val = Number(micVolSlider.value);
+      micVolLabel.textContent = `${val}%`;
+      if (!lkRoom || !lkRoom.localParticipant) return;
+      lkRoom.localParticipant.audioTrackPublications.forEach((pub) => {
+        const track = pub.audioTrack || pub.track;
+        const mediaTrack = track && track.mediaStreamTrack;
+        if (mediaTrack && typeof mediaTrack.applyConstraints === 'function') {
+          mediaTrack.applyConstraints({ volume: Math.min(1, val / 100) }).catch(() => {});
+        }
+      });
+    });
+
+    pickSongBtn.addEventListener('click', () => {
+      songInput.value = '';
+      songInput.click();
+    });
+
+    songInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (seatSongs[selectedSeat]) URL.revokeObjectURL(seatSongs[selectedSeat]);
+      seatSongs[selectedSeat] = URL.createObjectURL(file);
+      log(`🎵 Seat ${selectedSeat} ke liye song set: ${file.name}`);
+    });
+
+    async function publishSongToLiveKit() {
+      if (!lkRoom || !lkRoom.localParticipant) return;
+      ensureSongAudioGraph();
+      const track = songDestNode && songDestNode.stream.getAudioTracks()[0];
+      if (!track) return;
+      try {
+        if (songPublication && songPublication.track) {
+          await lkRoom.localParticipant.unpublishTrack(songPublication.track);
+          songPublication = null;
+        }
+        songPublication = await lkRoom.localParticipant.publishTrack(track, { name: 'seat-song' });
+        log('📡 Song LiveKit room me broadcast ho raha hai');
+      } catch (err) {
+        log('⚠️ Song broadcast error: ' + err.message);
+      }
+    }
+
+    async function stopSeatSong() {
+      songAudio.pause();
+      playingSeat = null;
+      toggleSongBtn.textContent = '▶️ Play / Stop';
+      if (lkRoom && songPublication && songPublication.track) {
+        try { await lkRoom.localParticipant.unpublishTrack(songPublication.track); } catch (_) {}
+        songPublication = null;
+      }
+    }
+
+    toggleSongBtn.addEventListener('click', async () => {
+      if (playingSeat === selectedSeat && !songAudio.paused) {
+        await stopSeatSong();
+        log(`⏹️ Seat ${selectedSeat} ka song band`);
+        return;
+      }
+      const src = seatSongs[selectedSeat];
+      if (!src) return log(`⚠️ Pehle Seat ${selectedSeat} ke liye song chunein`);
+
+      await stopSeatSong();
+      songAudio.src = src;
+      playingSeat = selectedSeat;
+      toggleSongBtn.textContent = `⏹️ Stop (Seat ${selectedSeat})`;
+      try {
+        ensureSongAudioGraph();
+        if (audioCtx && audioCtx.state === 'suspended') await audioCtx.resume();
+        await songAudio.play();
+        log(`🎶 Seat ${selectedSeat} par song chal raha hai`);
+        await publishSongToLiveKit();
+      } catch (err) {
+        log('⚠️ Audio play error: ' + err.message);
+      }
+    });
+    songAudio.addEventListener('ended', () => stopSeatSong());
+
+    // LiveKit Voice Join
+    document.getElementById('joinBtn').addEventListener('click', async () => {
+      const roomName = getCurrentRoomId();
+      const identity = getCurrentUid();
+      const LK = window.LivekitClient || window.LiveKit;
+      if (!LK || !LK.Room) return log('⚠️ LiveKit SDK load nahi hua');
+      try {
+        connStatus.textContent = '🟡 Voice: Connecting...';
+        const res = await fetch(`${SERVER_URL}/livekit-token?room=${encodeURIComponent(roomName)}&identity=${encodeURIComponent(identity)}`);
+        const data = await res.json();
+        if (!data || !data.wsUrl || !data.token) throw new Error('Server se token/wsUrl nahi mila');
+
+        if (lkRoom) await lkRoom.disconnect();
+        lkRoom = new LK.Room();
+        lkRoom.on(LK.RoomEvent.TrackSubscribed, (track) => {
+          if (track.kind === 'audio') {
+            const audioEl = track.attach();
+            audioEl.autoplay = true;
+            document.body.appendChild(audioEl);
+            audioEl.play().catch(() => {});
+            log('🔊 Audio stream connected');
+          }
+        });
+
+        await lkRoom.connect(data.wsUrl, data.token);
+        connStatus.textContent = `🟢 LiveKit Connected: ${roomName} (Seat ${selectedSeat})`;
+        connStatus.classList.add('ok');
+        document.getElementById('joinBtn').classList.add('active');
+        log(`Joined room "${roomName}" on Seat ${selectedSeat}`);
+      } catch (err) {
+        connStatus.textContent = '🔴 Voice: Connection Failed';
+        connStatus.classList.remove('ok');
+        log('Join failed: ' + err.message);
+      }
+    });
+
+    // Mic On/Off
+    document.getElementById('micBtn').addEventListener('click', async () => {
+      if (!lkRoom) return log('⚠️ Pehle Join Voice dabayein');
+      try {
+        micEnabled = !micEnabled;
+        await lkRoom.localParticipant.setMicrophoneEnabled(micEnabled);
+        const micBtn = document.getElementById('micBtn');
+        micBtn.classList.toggle('active', micEnabled);
+        micBtn.innerHTML = micEnabled
+          ? '<span class="icon">🎤</span>Mic On'
+          : '<span class="icon">🔇</span>Mic Off';
+        log(`Microphone ${micEnabled ? 'enabled' : 'muted'}`);
+      } catch (err) {
+        log('Mic error: ' + err.message);
+      }
+    });
+
+    // Gift
+    document.getElementById('giftBtn').addEventListener('click', () => {
+      const uid = getCurrentUid();
+      if (socket && socket.connected) socket.emit('admin-diamonds', { uid, diamonds: 200 });
+      log(`🎁 Sent gift event for ${uid} (Seat ${selectedSeat})`);
+    });
+
+    // Comment
+    document.getElementById('commentBtn').addEventListener('click', () => {
+      const msg = prompt('Apna comment likhein:');
+      if (msg && msg.trim()) {
+        const cleanMsg = msg.trim();
+        log(`💬 You: ${cleanMsg}`);
+        if (socket && socket.connected) {
+          socket.emit('chat-message', { uid: getCurrentUid(), msg: cleanMsg });
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
+        
