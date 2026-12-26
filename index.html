@@ -1,1 +1,253 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jalsa Life LIVE</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0d111b; color: #f3f6ff; padding: 16px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge { background: #262d42; padding: 4px 10px; border-radius: 999px; font-size: 12px; color: #fff; text-decoration: none; }
+    .badge.live { background: #dc2626; font-weight: 700; }
+    .badge.insta { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); font-weight: 600; }
+    .badge.whatsapp { background: #16a34a; font-weight: 600; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    input, button, a.btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #2d3754; background: #171e31; color: #fff; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; }
+    button, a.btn { cursor: pointer; background: #2563eb; border: none; font-weight: 600; }
+    button.secondary { background: #242c42; border: 1px solid #39466a; }
+    button.free-btn { background: #16a34a; color: #fff; }
+    button.free-btn:disabled { background: #334155; cursor: not-allowed; opacity: 0.75; }
+    a.wa-btn { background: #25D366; color: #052e16; font-weight: 700; }
+    .seats { display: grid; grid-template-columns: repeat(5, minmax(60px, 1fr)); gap: 10px; margin: 16px 0; }
+    .seat { background: #151c2e; border: 1px solid #27314d; border-radius: 12px; padding: 10px; text-align: center; cursor: pointer; font-size: 13px; }
+    .seat.active { border-color: #22c55e; box-shadow: 0 0 0 1px #22c55e; }
+    .panel { background: #141a2b; border: 1px solid #252f4a; border-radius: 12px; padding: 12px; margin-top: 12px; }
+    .vip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+    .vip-card { background: #1b233a; border: 1px solid #2d395c; border-radius: 10px; padding: 8px 10px; font-size: 12px; color: #fff; text-decoration: none; display: block; }
+    .vip-card:hover { border-color: #25D366; }
+    .vip-card.placeholder { border-style: dashed; opacity: 0.85; }
+    .vip-card .recharge-tag { display: inline-block; margin-top: 4px; color: #4ade80; font-weight: 600; font-size: 11px; }
+    pre { max-height: 200px; overflow: auto; font-size: 12px; color: #cbd5e1; margin: 8px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="badges">
+      <strong>Jalsa Life</strong>
+      <a class="badge insta" href="https://www.instagram.com/mr_badal_10_302/" target="_blank" rel="noopener">IG: @mr_badal_10_302</a>
+      <span class="badge live">LIVE</span>
+      <a class="badge whatsapp" id="topRechargeLink" href="https://wa.me/919026318939?text=Hello%2C%20I%20want%20to%20recharge%20on%20Jalsa%20Life" target="_blank" rel="noopener">Recharge (WhatsApp)</a>
+      <span class="badge" id="vipBadge">VIP 12</span>
+      <span class="badge" id="diamondBadge">Diamonds: 0</span>
+      <span class="badge" id="bfBadge">B.F. No: --</span>
+    </div>
+    <div class="badge" id="connStatus">Disconnected</div>
+  </div>
+
+  <div class="controls">
+    <input id="roomInput" value="jalsa-room-1" placeholder="Room" />
+    <input id="identityInput" value="u_515372" placeholder="User ID" />
+    <input id="bfInput" value="" placeholder="B.F. No (optional)" />
+    <button id="joinBtn">Join Voice</button>
+    <button id="micBtn" class="secondary">Mic: Off</button>
+    <button id="giftBtn" class="secondary">Send Gift</button>
+    <button id="dailyFreeBtn" class="free-btn">Claim 10 Free Diamonds</button>
+    <a class="btn wa-btn" id="rechargeBtn" href="https://wa.me/919026318939?text=Hello%2C%20I%20want%20to%20recharge%20on%20Jalsa%20Life" target="_blank" rel="noopener">WhatsApp Recharge</a>
+  </div>
+
+  <div class="seats" id="seatsGrid"></div>
+
+  <div class="panel">
+    <strong>VIP Levels (1 - 12) — All in Million (M) · Tap to Recharge on WhatsApp</strong>
+    <div class="vip-grid" id="vipGrid"></div>
+  </div>
+
+  <div class="panel">
+    <strong>Live Activity / Logs</strong>
+    <pre id="logBox"></pre>
+  </div>
+
+  <script>
+    const SERVER_URL = 'https://jalsa-ws-server-1.onrender.com';
+    const WHATSAPP_NUMBER = '919026318939';
+
+    const VIP_LEVELS = [
+      { level: 'VIP 1', price_inr: 1920, diamonds: '0.0105M', points: 200 },
+      { level: 'VIP 2', price_inr: 4800, diamonds: '0.02605M', points: 500 },
+      { level: 'VIP 3', price_inr: 14400, diamonds: '0.07605M', points: 1500 },
+      { level: 'VIP 4', price_inr: 28800, diamonds: '0.15907M', points: 3000 },
+      { level: 'VIP 5', price_inr: 48000, diamonds: '0.2625M', points: 5000 },
+      { level: 'VIP 6', price_inr: 76800, diamonds: '0.42M', points: 8000 },
+      { level: 'VIP 7', price_inr: 144000, diamonds: '0.7885M', points: 15000 },
+      { level: 'VIP 8', price_inr: 384000, diamonds: '0.0021M', points: 40000 },
+      { level: 'VIP 9', price_inr: 575000, diamonds: '3.15M', points: 60000, placeholder: true },
+      { level: 'VIP 10', price_inr: 766000, diamonds: '4.2M', points: 80000 },
+      { level: 'VIP 11', price_inr: 1920000, diamonds: '0.066M', points: 120000 },
+      { level: 'VIP 12', price_inr: 3840000, diamonds: '19,200,000M', points: 400000 }
+    ];
+
+    const logBox = document.getElementById('logBox');
+    const connStatus = document.getElementById('connStatus');
+    const diamondBadge = document.getElementById('diamondBadge');
+    const bfBadge = document.getElementById('bfBadge');
+    const bfInput = document.getElementById('bfInput');
+    const roomInput = document.getElementById('roomInput');
+    const identityInput = document.getElementById('identityInput');
+    const seatsGrid = document.getElementById('seatsGrid');
+    const vipGrid = document.getElementById('vipGrid');
+    const dailyFreeBtn = document.getElementById('dailyFreeBtn');
+
+    let lkRoom = null;
+    let micEnabled = false;
+    let selectedSeat = 1;
+    let userDiamonds = Number(localStorage.getItem('jalsa_diamonds') || 0);
+
+    const log = (text) => {
+      logBox.textContent = `[${new Date().toLocaleTimeString()}] ${text}\n` + logBox.textContent;
+    };
+
+    const updateDiamondUI = () => {
+      diamondBadge.textContent = `Diamonds: ${userDiamonds}`;
+      localStorage.setItem('jalsa_diamonds', String(userDiamonds));
+    };
+
+    // Daily 10 Free Diamonds check
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const updateDailyBtn = () => {
+      const lastClaim = localStorage.getItem('jalsa_daily_claim');
+      if (lastClaim === todayStr) {
+        dailyFreeBtn.disabled = true;
+        dailyFreeBtn.textContent = '10 Free Diamonds Claimed Today';
+      } else {
+        dailyFreeBtn.disabled = false;
+        dailyFreeBtn.textContent = 'Claim 10 Free Diamonds';
+      }
+    };
+
+    updateDiamondUI();
+    updateDailyBtn();
+
+    dailyFreeBtn.addEventListener('click', () => {
+      if (localStorage.getItem('jalsa_daily_claim') === todayStr) {
+        return log('Aaj ke 10 free diamonds pehle hi le liye gaye hain');
+      }
+      userDiamonds += 10;
+      localStorage.setItem('jalsa_daily_claim', todayStr);
+      updateDiamondUI();
+      updateDailyBtn();
+      socket.emit('admin-diamonds', { uid: identityInput.value.trim(), diamonds: userDiamonds });
+      log(`+10 Free Diamonds claimed! Total: ${userDiamonds}`);
+    });
+
+    bfInput.addEventListener('input', () => {
+      const val = bfInput.value.trim();
+      bfBadge.textContent = `B.F. No: ${val || '--'}`;
+    });
+
+    for (let i = 1; i <= 10; i++) {
+      const el = document.createElement('div');
+      el.className = 'seat' + (i === 1 ? ' active' : '');
+      el.textContent = i === 1 ? 'Seat 1 (Host)' : `Seat ${i}`;
+      el.onclick = () => {
+        selectedSeat = i;
+        document.querySelectorAll('.seat').forEach((s, idx) => s.classList.toggle('active', idx + 1 === i));
+        socket.emit('admin-monitor-frame', {
+          roomId: roomInput.value.trim(),
+          uid: identityInput.value.trim(),
+          bfNo: bfInput.value.trim() || null,
+          seat: i
+        });
+        log(`Seat ${i} selected`);
+      };
+      seatsGrid.appendChild(el);
+    }
+
+    VIP_LEVELS.forEach((item) => {
+      const msg = encodeURIComponent(
+        `Hello, I want to recharge ${item.level} (₹${item.price_inr.toLocaleString('en-IN')} / ${item.diamonds} Diamonds) on Jalsa Life.`
+      );
+      const card = document.createElement('a');
+      card.className = 'vip-card' + (item.placeholder ? ' placeholder' : '');
+      card.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+      card.target = '_blank';
+      card.rel = 'noopener';
+      card.innerHTML =
+        `<strong>${item.level}</strong>${item.placeholder ? ' (Draft)' : ''}<br/>` +
+        `₹${item.price_inr.toLocaleString('en-IN')} · ${item.diamonds}<br/>` +
+        `Pts: ${item.points}<br/>` +
+        `<span class="recharge-tag">WhatsApp Recharge →</span>`;
+      vipGrid.appendChild(card);
+    });
+
+    const socket = io(SERVER_URL, { transports: ['websocket', 'polling'] });
+    socket.on('connect', () => {
+      connStatus.textContent = 'Socket Connected';
+      log('Connected: ' + socket.id);
+    });
+    socket.on('disconnect', () => {
+      connStatus.textContent = 'Disconnected';
+      log('Socket disconnected');
+    });
+    socket.on('admin-diamonds', ({ uid, diamonds }) => {
+      if (uid === identityInput.value.trim()) {
+        userDiamonds = Number(diamonds);
+        updateDiamondUI();
+      }
+      log(`Diamonds update -> ${uid}: ${diamonds}`);
+    });
+    socket.on('admin-monitor-frame', (payload) => {
+      log('Monitor frame: ' + JSON.stringify(payload));
+    });
+
+    document.getElementById('joinBtn').addEventListener('click', async () => {
+      const room = encodeURIComponent(roomInput.value.trim());
+      const identity = encodeURIComponent(identityInput.value.trim());
+      try {
+        const res = await fetch(`${SERVER_URL}/token?room=${room}&identity=${identity}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Token error');
+
+        const LiveKit = window.LivekitClient;
+        lkRoom = new LiveKit.Room();
+        lkRoom.on(LiveKit.RoomEvent.TrackSubscribed, (track) => {
+          if (track.kind === 'audio') {
+            const audioEl = track.attach();
+            document.body.appendChild(audioEl);
+          }
+        });
+
+        await lkRoom.connect(data.wsUrl, data.token);
+        connStatus.textContent = 'LiveKit Connected';
+        log(`Joined room "${roomInput.value.trim()}" on Seat ${selectedSeat}`);
+      } catch (err) {
+        log('Join failed: ' + err.message);
+      }
+    });
+
+    document.getElementById('micBtn').addEventListener('click', async () => {
+      if (!lkRoom) return log('Pehle Join Voice dabayein');
+      micEnabled = !micEnabled;
+      await lkRoom.localParticipant.setMicrophoneEnabled(micEnabled);
+      document.getElementById('micBtn').textContent = `Mic: ${micEnabled ? 'On' : 'Off'}`;
+      log(`Microphone ${micEnabled ? 'enabled' : 'muted'}`);
+    });
+
+    document.getElementById('giftBtn').addEventListener('click', () => {
+      const uid = identityInput.value.trim();
+      socket.emit('admin-diamonds', { uid, diamonds: 200 });
+      log(`Sent gift event for ${uid}`);
+    });
+  </script>
+</body>
+</html>
+      socket.emit('admin-diamonds', { uid, diamonds: 200 });
+      log(`Sent gift event for ${uid}`);
+    });
+  </script>
+</body>
+</html>
 
