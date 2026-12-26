@@ -240,10 +240,6 @@
       const uid = identityInput.value.trim();
       socket.emit('admin-diamonds', { uid, diamonds: 200 });
       log(`Sent gift event for ${uid}`);
-    });
-  </script>
-</body>
-</html>
       socket.emit('admin-diamonds', { uid, diamonds: 200 });
       log(`Sent gift event for ${uid}`);
     });
